@@ -80,7 +80,15 @@ export async function POST(
     return NextResponse.json({ error: "يجب إضافة مصدر موثوق واحد على الأقل" }, { status: 400 });
   }
 
-  const slug = Date.now().toString(36);
+  const { data: existing, error: lookupError } = await supabaseAdmin.from("news")
+    .select("slug, source, status").eq("id", id).maybeSingle();
+  if (lookupError) return NextResponse.json({ error: lookupError.message }, { status: 500 });
+  if (!existing) return NextResponse.json({ error: "لم يتم العثور على الخبر" }, { status: 404 });
+  if (existing.source === "البلاغ" && existing.status !== "pending") {
+    return NextResponse.json({ error: "الخبر ليس مسودة بانتظار النشر" }, { status: 409 });
+  }
+
+  const slug = (existing.source === "البلاغ" && existing.slug) || Date.now().toString(36);
   const url  = `${BASE}/taqrir/${slug}`;
 
   // Copy RSS image to our bucket so we own it permanently
@@ -89,7 +97,7 @@ export async function POST(
   const citationError = await replaceCitations(id, citations);
   if (citationError) return NextResponse.json({ error: citationError.message }, { status: 500 });
 
-  const { error } = await supabaseAdmin.from("news").update({
+  const { data: published, error } = await supabaseAdmin.from("news").update({
     slug,
     content,
     title,
@@ -103,9 +111,10 @@ export async function POST(
     category:       category  ?? "سياسة",
     published_at:   new Date().toISOString(),
     updated_at:     new Date().toISOString(),
-  }).eq("id", id);
+  }).eq("id", id).eq("source", existing.source).eq("status", existing.status).select("id").maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!published) return NextResponse.json({ error: "تغيّرت حالة الخبر. أعد تحميله قبل المتابعة" }, { status: 409 });
 
   // Run after response is sent — after() keeps the function alive on Vercel until done
   after(() => shareToAll({ sourceId: `news:${id}`, title, excerpt, slug, type: "news", facebook_image: facebook_image || null, image: (ownedImageUrl ?? image_url) || null }).catch(console.error));

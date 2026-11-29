@@ -86,13 +86,17 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  // Just update status — no rewriting, show news as-is from source
-  const { error } = await supabaseAdmin
-    .from("news")
-    .update({ status })
-    .eq("id", id);
+  let query = supabaseAdmin.from("news").update({ status }).eq("id", id);
+  if (status === "approved") {
+    // Authored drafts publish through the editor to include social sharing.
+    query = query.or("source.neq.البلاغ,status.neq.pending");
+  }
+  const { data, error } = await query.select("id").maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data && status === "approved") {
+    return NextResponse.json({ error: "افتح الخبر في المحرّر لمراجعته ونشره" }, { status: 409 });
+  }
   return NextResponse.json({ success: true });
 }
 
