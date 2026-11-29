@@ -31,6 +31,7 @@ interface Preview {
   citations:      NewsCitation[];
   needs_internal_review?: boolean;
   editMode?:      boolean;
+  savedDraft?:    boolean;
   sourceUnavailable?: boolean;
 }
 
@@ -90,14 +91,22 @@ export default function AdminNewsPage() {
 
   const update = async (id: string, status: NewsArticle["status"]) => {
     setWorking(id);
-    await fetch("/api/admin/news", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ id, status }),
-    });
-    setItems((prev) => prev.filter((n) => n.id !== id));
-    setWorking(null);
+    try {
+      const res = await fetch("/api/admin/news", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id, status }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error ?? "تعذّر تحديث الخبر");
+        return;
+      }
+      setItems((prev) => prev.filter((n) => n.id !== id));
+    } finally {
+      setWorking(null);
+    }
   };
 
   const generate = async (news: NewsArticle, tone: Tone = "accountability") => {
@@ -193,7 +202,8 @@ export default function AdminNewsPage() {
       tone:           "accountability" as Tone,
       citations:      news.news_citations ?? [],
       needs_internal_review: false,
-      editMode:       true,
+      editMode:       news.status !== "pending",
+      savedDraft:     news.status === "pending",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -489,7 +499,7 @@ export default function AdminNewsPage() {
           )}
 
           {/* Tone switcher — only for generated (non-edit) previews */}
-          {!preview.editMode && !preview.sourceUnavailable && (
+          {!preview.editMode && !preview.savedDraft && !preview.sourceUnavailable && (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs shrink-0" style={{ color: DIM }}>أسلوب التقرير:</span>
               {TONES.map((t) => (
@@ -719,7 +729,7 @@ export default function AdminNewsPage() {
               className="px-5 py-2.5 rounded-full text-sm font-bold"
               style={{ background: `linear-gradient(135deg, ${GOLD}, #9A7B28)`, color: "#111008" }}
             >
-              {publishing ? "⏳ جارٍ الحفظ..." : preview.editMode ? "💾 حفظ التعديلات" : "🚀 نشر على الموقع وفيسبوك وتيليغرام وX ولينكدإن"}
+              {publishing ? "⏳ جارٍ الحفظ..." : preview.editMode ? "💾 حفظ التعديلات" : "🚀 نشر على الموقع وفيسبوك وإنستغرام وتيليغرام وX ولينكدإن"}
             </button>
             <button onClick={() => setPreview(null)} className="text-xs" style={{ color: DIM }}>
               إلغاء
@@ -806,7 +816,7 @@ export default function AdminNewsPage() {
                 </div>
 
                 <div className="flex flex-col gap-2 shrink-0 justify-center">
-                  {filter !== "approved" && (
+                  {filter !== "approved" && !(news.status === "pending" && news.source === "البلاغ") && (
                     <button
                       onClick={() => update(news.id, "approved")}
                       disabled={working === news.id}
@@ -849,14 +859,13 @@ export default function AdminNewsPage() {
                     </button>
                   )}
 
-                  {/* Edit button for published البلاغ articles */}
-                  {(news as any).source === "البلاغ" && (
+                  {news.source === "البلاغ" && (
                     <button
                       onClick={() => openEdit(news)}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold"
                       style={{ background: "rgba(201,168,68,0.1)", color: GOLD, border: `1px solid rgba(201,168,68,0.3)` }}
                     >
-                      ✏️ تعديل
+                      {news.status === "pending" ? "مراجعة ونشر" : "✏️ تعديل"}
                     </button>
                   )}
 
