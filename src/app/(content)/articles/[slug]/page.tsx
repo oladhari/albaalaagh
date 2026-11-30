@@ -1,6 +1,6 @@
 import { isProgrammeArticle } from "@/lib/programme-articles";
 import { isReport, articlePath } from "@/lib/reports";
-import { redirect, notFound } from "next/navigation";
+import { permanentRedirect, notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -69,7 +69,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await getArticle(slug);
 
   if (!article) notFound();
-  if (isReport(article.category) || isProgrammeArticle(article.category)) redirect(articlePath(article));
+  if (isReport(article.category) || isProgrammeArticle(article.category)) permanentRedirect(articlePath(article));
 
   const base = "https://www.albaalaagh.com";
   const jsonLd = {

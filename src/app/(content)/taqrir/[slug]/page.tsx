@@ -1,43 +1,17 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { getPublicNewsArticle } from "@/lib/public-news-article";
 import { formatArabicDate } from "@/lib/utils";
 import ShareButtons from "@/components/ui/ShareButtons";
 import { formatNewsContent } from "@/lib/news-content";
-import { expandCompactUuid, newsPath } from "@/lib/public-urls";
+import { newsPath } from "@/lib/public-urls";
 
 export const dynamic = "force-dynamic";
 
-async function getArticle(slugOrId: string) {
-  const expandedId = expandCompactUuid(slugOrId);
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(expandedId);
-  const publishedReports = () => supabase
-    .from("news")
-    .select("*, news_citations(*)")
-    .eq("status", "approved")
-    .eq("source", "البلاغ");
-
-  const exact = publishedReports();
-  const { data } = await (isUuid
-    ? exact.or(`id.eq.${expandedId},slug.eq.${slugOrId}`)
-    : exact.eq("slug", slugOrId)).single();
-  if (data) return data;
-
-  const prefix = slugOrId.replace(/-+$/, "");
-  if (!prefix || prefix === slugOrId) return null;
-
-  const escapedPrefix = prefix.replace(/[\\%_]/g, "\\$&");
-  const { data: prefixMatches } = await publishedReports()
-    .like("slug", `${escapedPrefix}%`)
-    .limit(2);
-
-  return prefixMatches?.length === 1 ? prefixMatches[0] : null;
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const article = await getPublicNewsArticle(slug);
   if (!article) return {};
 
   const base = process.env.NEXT_PUBLIC_BASE_URL ?? "https://www.albaalaagh.com";
@@ -84,7 +58,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function TaqrirPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const article = await getArticle(slug);
+  const article = await getPublicNewsArticle(slug);
   if (!article) notFound();
   if (slug !== newsPath(article).split("/").pop()) permanentRedirect(newsPath(article));
 

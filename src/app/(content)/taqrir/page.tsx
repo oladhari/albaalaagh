@@ -3,40 +3,52 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { formatArabicDate } from "@/lib/utils";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { newsPath } from "@/lib/public-urls";
+import { notFound } from "next/navigation";
 
 export const revalidate = 300;
 
-export const metadata = {
-  title: "تقارير البلاغ | البلاغ",
-  description: "جميع التقارير والمقالات الصحفية الصادرة عن تحرير البلاغ",
-  alternates: { canonical: "/taqrir" },
-};
+type ArchiveProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+function archivePage(value?: string | string[]) {
+  return Math.max(1, parseInt(typeof value === "string" ? value : "1", 10) || 1);
+}
+
+function archivePath(page: number) {
+  return page > 1 ? `/taqrir?page=${page}` : "/taqrir";
+}
+
+export async function generateMetadata({ searchParams }: ArchiveProps) {
+  return {
+    title: "تقارير البلاغ | البلاغ",
+    description: "جميع التقارير والمقالات الصحفية الصادرة عن تحرير البلاغ",
+    alternates: { canonical: archivePath(archivePage((await searchParams).page)) },
+  };
+}
 
 const PAGE_SIZE = 24;
 
 async function getEditorials(page: number) {
   const from = (page - 1) * PAGE_SIZE;
-  const { data, count } = await supabaseAdmin
+  const { data, count, error } = await supabaseAdmin
     .from("news")
     .select("*, news_citations!inner(id)", { count: "exact" })
     .eq("source", "البلاغ")
     .eq("status", "approved")
     .order("published_at", { ascending: false })
+    .order("id")
     .range(from, from + PAGE_SIZE - 1);
+  if (error && error.code !== "PGRST103") throw new Error("Unable to load the news archive");
   return {
     editorials: data ?? [],
     totalPages: Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE)),
   };
 }
 
-export default async function TaqrirListPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>;
-}) {
-  const params = await searchParams;
-  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
+export default async function TaqrirListPage({ searchParams }: ArchiveProps) {
+  const page = archivePage((await searchParams).page);
+  if (!Number.isSafeInteger(page * PAGE_SIZE)) notFound();
   const { editorials, totalPages } = await getEditorials(page);
+  if (page > totalPages) notFound();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -98,7 +110,7 @@ export default async function TaqrirListPage({
         <nav className="flex items-center justify-center gap-3 mt-10" aria-label="صفحات تقارير البلاغ">
           {page > 1 && (
             <Link
-              href={`/taqrir?page=${page - 1}`}
+              href={archivePath(page - 1)}
               className="px-5 py-2 rounded-full text-sm font-bold border border-border text-gold"
 
             >
@@ -110,7 +122,7 @@ export default async function TaqrirListPage({
           </span>
           {page < totalPages && (
             <Link
-              href={`/taqrir?page=${page + 1}`}
+              href={archivePath(page + 1)}
               className="px-5 py-2 rounded-full text-sm font-bold border border-border text-gold"
 
             >
