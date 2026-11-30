@@ -7,8 +7,14 @@ import ShareButtons from "@/components/ui/ShareButtons";
 import { formatArabicDate } from "@/lib/utils";
 import { expandCompactUuid, isDashedUuid, videoPath } from "@/lib/public-urls";
 import { VIDEO_SITE_URL, cleanVideoDescription, videoDescription, videoEmbedUrl, videoThumbnailUrl } from "@/lib/video-metadata";
+import { episodeSourceId } from "@/lib/playlist-episodes";
+import { programmeArticlePath } from "@/lib/programme-articles";
+import { getWatchProgrammeArticle } from "@/lib/watch-programme-article";
 
 export const revalidate = 300;
+
+const WATCH_VIDEO_FIELDS = "id, title, description, video_url, thumbnail_url, published_at, video_type, hashtags, youtube_video_id, playlist_id, playlists(name)";
+type WatchPlaylist = { name: string } | null;
 
 const getVideo = cache(async (id: string) => {
   const dbId = expandCompactUuid(id);
@@ -16,10 +22,11 @@ const getVideo = cache(async (id: string) => {
 
   const { data: video } = await supabaseAdmin
     .from("site_videos")
-    .select("id, title, description, video_url, thumbnail_url, published_at, video_type, hashtags")
+    .select(WATCH_VIDEO_FIELDS)
     .eq("id", dbId)
     .eq("published", true)
-    .maybeSingle();
+    .maybeSingle()
+    .overrideTypes<{ playlists: WatchPlaylist }>();
 
   if (video) return { video, redirected: false };
 
@@ -33,10 +40,11 @@ const getVideo = cache(async (id: string) => {
 
   const { data: canonical } = await supabaseAdmin
     .from("site_videos")
-    .select("id, title, description, video_url, thumbnail_url, published_at, video_type, hashtags")
+    .select(WATCH_VIDEO_FIELDS)
     .eq("id", redirect.canonical_id)
     .eq("published", true)
-    .maybeSingle();
+    .maybeSingle()
+    .overrideTypes<{ playlists: WatchPlaylist }>();
 
   return canonical ? { video: canonical, redirected: true } : null;
 });
@@ -101,6 +109,8 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   const { video, redirected } = result;
   if (redirected || isDashedUuid(id)) permanentRedirect(videoPath(video.id));
 
+  const article = await getWatchProgrammeArticle(video.youtube_video_id || episodeSourceId(video.video_url));
+  const playlistName = video.playlists?.name;
   const url = `${VIDEO_SITE_URL}${videoPath(video.id)}`;
   const embedUrl = videoEmbedUrl(video.video_url);
   const thumbnail = videoThumbnailUrl(video.thumbnail_url);
@@ -182,6 +192,12 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
         </p>
       )}
 
+      {playlistName && video.playlist_id && (
+        <p className="mb-3 text-sm text-text-muted">
+          ضمن أرشيف <Link href={`/interviews?playlist=${encodeURIComponent(video.playlist_id)}`} className="font-semibold text-gold underline underline-offset-4">{playlistName}</Link>
+        </p>
+      )}
+
       {video.description && (() => {
         const clean = cleanVideoDescription(video.description);
         return clean ? (
@@ -196,6 +212,14 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
       {video.hashtags && (
         <p className="text-sm mb-4" style={{ color: "var(--color-gold)" }}>{video.hashtags}</p>
+      )}
+
+      {article && (
+        <section className="mb-6 rounded-xl border border-border bg-bg-card p-4" aria-labelledby="watch-programme-article">
+          <h2 id="watch-programme-article" className="mb-2 text-sm font-semibold text-text-muted">قراءة في الحلقة</h2>
+          <Link href={programmeArticlePath(article)} className="font-bold text-gold underline underline-offset-4">{article.title}</Link>
+          {article.excerpt && <p className="mt-2 text-sm leading-loose text-text-body">{article.excerpt}</p>}
+        </section>
       )}
 
       <ShareButtons title={video.title} url={url} />

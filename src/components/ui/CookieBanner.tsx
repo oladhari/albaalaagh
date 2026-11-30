@@ -41,8 +41,8 @@ export default function CookieBanner() {
     >
       <p className="text-xs leading-relaxed text-center sm:text-right" style={{ color: "var(--color-text-muted)" }}>
         نستخدم ملفات ارتباط اختيارية لقياس أداء الموقع عبر Google Analytics. يمكنك قبولها أو
-        متابعة التصفح من دون تفعيلها. تُدار موافقات إعلانات Google، عند انطباقها، عبر رسالة
-        الخصوصية المعتمدة من Google. راجع{" "}
+        متابعة التصفح من دون تفعيلها. يخصّ هذا الاختيار تحليلات الموقع. تُعرض خيارات الإعلانات
+        بصورة منفصلة عند تفعيلها. راجع{" "}
         <Link href="/privacy-policy" className="underline" style={{ color: "var(--color-gold)" }}>
           سياسة الخصوصية
         </Link>

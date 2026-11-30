@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
         سياسة الخصوصية
       </h1>
       <p className="text-sm mb-10 text-text-muted" >
-        آخر تحديث: يونيو 2026
+        آخر تحديث: 1 ديسمبر 2026
       </p>
 
       <div className="reading-paragraphs space-y-10 text-sm leading-loose text-text-body">
@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
             يلتزم موقع <strong style={{ color: "var(--color-text)" }}>البلاغ</strong> (
             <span className="text-text-muted">albaalaagh.com</span>) بحماية خصوصية زواره.
             تُوضّح هذه السياسة أنواع المعلومات التي نجمعها، وكيفية استخدامها،
-            والخيارات المتاحة لك بشأنها. باستخدامك للموقع فأنت توافق على الشروط الواردة أدناه.
+            والخيارات المتاحة لك بشأنها، بما في ذلك خيارات التحليلات والإعلانات.
           </p>
         </section>
 
@@ -52,9 +52,11 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="text-base font-bold mb-3 text-gold">3. الإعلانات — Google AdSense</h2>
           <p className="mb-3">
-            يستخدم الموقع <strong style={{ color: "var(--color-text)" }}>Google AdSense</strong> لعرض الإعلانات.
-            قد تستخدم Google ملفات الارتباط لعرض إعلانات مبنية على زياراتك السابقة لهذا الموقع
-            ومواقع أخرى على الإنترنت.
+            عند عرض الإعلانات عبر <strong style={{ color: "var(--color-text)" }}>Google AdSense</strong>،
+            قد تضع Google وشركاؤها الإعلانيون من الأطراف الثالثة ملفات ارتباط على متصفحك
+            ويقرؤونها، وقد يستخدمون إشارات الويب وعناوين IP أو معرّفات أخرى لعرض الإعلانات
+            وقياس أدائها. وقد تستند الإعلانات المخصّصة إلى زياراتك السابقة لهذا الموقع ومواقع أخرى،
+            بحسب اختياراتك ومتطلبات الموافقة المطبّقة في منطقتك.
           </p>
           <p className="mb-3">
             يمكنك إلغاء تفعيل الإعلانات المخصصة عبر{" "}
@@ -103,8 +105,8 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="text-base font-bold mb-3 text-gold">5. مشاركة البيانات</h2>
           <p>
-            لا نبيع بياناتك الشخصية ولا نؤجّرها لأي طرف ثالث. قد نُفصح عن المعلومات
-            حصراً في الحالات التالية:
+            لا نبيع بياناتك الشخصية ولا نؤجّرها لأي طرف ثالث. توضّح الأقسام أعلاه كيفية
+            استخدام خدمات الإعلان والتحليلات للبيانات. وقد نُفصح عن معلومات في الحالات التالية:
           </p>
           <ul className="list-disc list-inside space-y-2 pr-2 mt-2">
             <li>الامتثال لمتطلبات قانونية أو أوامر قضائية.</li>
