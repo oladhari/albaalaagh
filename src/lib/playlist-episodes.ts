@@ -5,7 +5,7 @@ interface EpisodeIdentity {
   playlist_id: string | null;
   published_at: string | null;
 }
-function sourceId(videoUrl: string): string | null {
+export function episodeSourceId(videoUrl: string): string | null {
   try {
     const u = new URL(videoUrl);
     if (["youtube.com", "www.youtube.com"].includes(u.hostname)) {
@@ -23,10 +23,10 @@ function episodeFingerprint(row: EpisodeIdentity): string | null {
   return JSON.stringify([row.playlist_id, row.title.trim().replace(/\s+/g, " "), date]);
 }
 export function deduplicatePlaylistEpisodes<T extends EpisodeIdentity>(rows: T[]): T[] {
-  const canonical = new Set(rows.filter(row => sourceId(row.video_url)).map(episodeFingerprint).filter(Boolean));
+  const canonical = new Set(rows.filter(row => episodeSourceId(row.video_url)).map(episodeFingerprint).filter(Boolean));
   const sources = new Set<string>();
   return rows.filter(row => {
-    const id = sourceId(row.video_url);
+    const id = episodeSourceId(row.video_url);
     const fingerprint = episodeFingerprint(row);
     // Historical hashed R2 imports can duplicate a YouTube or source-ID R2 record.
     // Do not merge distinct YouTube videos merely because their titles/dates match.

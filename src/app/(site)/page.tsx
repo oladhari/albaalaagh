@@ -13,11 +13,15 @@ import NewsTicker from "@/components/sections/NewsTicker";
 import LiveBanner from "@/components/sections/LiveBanner";
 import PlaylistsSection from "@/components/sections/PlaylistsSection";
 import { fetchActiveLiveStream } from "@/lib/youtube";
+import { BookOpen, FileText } from "lucide-react";
 
 export const revalidate = 120;
 
+const ADSENSE_ACCOUNT = "ca-pub-4198439711456588";
+
 export const metadata = {
   alternates: { canonical: "/" },
+  other: { "google-adsense-account": ADSENSE_ACCOUNT },
 };
 
 async function getLatestNews() {
@@ -89,7 +93,7 @@ export default async function HomePage() {
       {/* Keep automatic ads off utility, authentication, error, and thin pages. */}
       <Script
         async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4198439711456588"
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ACCOUNT}`}
         crossOrigin="anonymous"
         strategy="afterInteractive"
         nonce={nonce}
@@ -135,6 +139,8 @@ export default async function HomePage() {
                 {/* Section links */}
                 <div className="flex flex-wrap gap-3">
                   {[
+                    { href: "/reports", label: "تقارير", icon: <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> },
+                    { href: "/from-programmes", label: "من برامجنا", icon: <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> },
                     {
                       href: "/interviews", label: "المقابلات",
                       icon: <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 9a1 1 0 0 1 1 1 7.5 7.5 0 0 1-6.5 7.42V21h3a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2h3v-2.58A7.5 7.5 0 0 1 4.5 11a1 1 0 0 1 2 0 5.5 5.5 0 0 0 11 0 1 1 0 0 1 1-1z"/></svg>,
@@ -204,11 +210,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Playlists ── */}
-      <PlaylistsSection playlists={playlistsWithVideos} />
-
-      {/* Playlists section removed while YouTube channel is suspended */}
-
       {/* ── Divider ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <hr className="gold-separator" />
@@ -231,6 +232,8 @@ export default async function HomePage() {
           )}
         </section>
       ))}
+
+      <PlaylistsSection playlists={playlistsWithVideos} />
 
       {/* ── About banner ── */}
       <section className="py-12 bg-bg-card border-t border-border border-b border-border">
