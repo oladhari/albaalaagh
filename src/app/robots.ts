@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { VIDEO_SITE_URL, VIDEO_SITEMAP_PATH } from "@/lib/video-metadata";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/api/", "/writer/"],
       },
     ],
-    sitemap: "https://www.albaalaagh.com/sitemap.xml",
-    host: "https://www.albaalaagh.com",
+    sitemap: [`${VIDEO_SITE_URL}/sitemap.xml`, `${VIDEO_SITE_URL}${VIDEO_SITEMAP_PATH}`],
+    host: VIDEO_SITE_URL,
   };
 }

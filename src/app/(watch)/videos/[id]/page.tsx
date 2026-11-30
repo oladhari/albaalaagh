@@ -1,14 +1,16 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabase";
 import ShareButtons from "@/components/ui/ShareButtons";
 import { formatArabicDate } from "@/lib/utils";
 import { expandCompactUuid, isDashedUuid, videoPath } from "@/lib/public-urls";
+import { VIDEO_SITE_URL, cleanVideoDescription, videoDescription, videoEmbedUrl, videoThumbnailUrl } from "@/lib/video-metadata";
 
 export const revalidate = 300;
 
-async function getVideo(id: string) {
+const getVideo = cache(async (id: string) => {
   const dbId = expandCompactUuid(id);
   if (!isDashedUuid(dbId)) return null;
 
@@ -37,24 +39,7 @@ async function getVideo(id: string) {
     .maybeSingle();
 
   return canonical ? { video: canonical, redirected: true } : null;
-}
-
-// Strip Unicode replacement characters (U+FFFD) left by corrupted emojis from Facebook/YouTube.
-// Returns a short clean snippet for OG/SEO use.
-function cleanDesc(raw: string): string {
-  return raw
-    .replace(/�/g, "")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-function ogSnippet(raw: string | null | undefined): string {
-  if (!raw) return "";
-  const clean = cleanDesc(raw);
-  const first = clean.split("\n\n")[0] ?? clean.split("\n")[0] ?? clean;
-  return first.replace(/\n/g, " ").slice(0, 250).trim();
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -62,17 +47,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!result) return {};
   const { video } = result;
 
-  const base = "https://www.albaalaagh.com";
-  const url = `${base}${videoPath(video.id)}`;
+  const url = `${VIDEO_SITE_URL}${videoPath(video.id)}`;
   const isShort = video.video_type === "short";
   const w = isShort ? 720 : 1280;
   const h = isShort ? 1280 : 720;
 
-  const metaDesc = ogSnippet(video.description) || video.title;
-  const ytId = video.video_url.match(/[?&]v=([^&]+)/)?.[1] ?? null;
+  const metaDesc = videoDescription(video.description, video.title);
+  const embedUrl = videoEmbedUrl(video.video_url);
 
-  const ogImage = video.thumbnail_url ?? `${base}/og-image.png`;
-  const ogImages = [{ url: ogImage, width: video.thumbnail_url ? w : 1200, height: video.thumbnail_url ? h : 630 }];
+  const thumbnail = videoThumbnailUrl(video.thumbnail_url);
+  const ogImage = thumbnail ?? `${VIDEO_SITE_URL}/og-image.png`;
+  const ogImages = [{ url: ogImage, width: thumbnail ? w : 1200, height: thumbnail ? h : 630 }];
 
   return {
     title: `${video.title} | البلاغ`,
@@ -85,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       locale: "ar_TN",
       type: "video.other",
       images: ogImages,
-      ...(ytId ? { videos: [{ url: `https://www.youtube.com/embed/${ytId}`, type: "text/html", width: w, height: h }] } : {}),
+      ...(embedUrl ? { videos: [{ url: embedUrl, type: "text/html", width: w, height: h }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
@@ -95,8 +80,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     },
     other: {
       "fb:app_id": process.env.NEXT_PUBLIC_FB_APP_ID ?? "",
-      ...(ytId ? {
-        "og:video": `https://www.youtube.com/embed/${ytId}`,
+      ...(embedUrl ? {
+        "og:video": embedUrl,
         "og:video:type": "text/html",
         "og:video:width": String(w),
         "og:video:height": String(h),
@@ -116,19 +101,20 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   const { video, redirected } = result;
   if (redirected || isDashedUuid(id)) permanentRedirect(videoPath(video.id));
 
-  const url = `https://www.albaalaagh.com${videoPath(video.id)}`;
-  const ytId = video.video_url.match(/[?&]v=([^&]+)/)?.[1] ?? null;
-  const description = ogSnippet(video.description) || video.title;
+  const url = `${VIDEO_SITE_URL}${videoPath(video.id)}`;
+  const embedUrl = videoEmbedUrl(video.video_url);
+  const thumbnail = videoThumbnailUrl(video.thumbnail_url);
+  const description = videoDescription(video.description, video.title);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
     name: video.title,
     description,
-    thumbnailUrl: [video.thumbnail_url ?? "https://www.albaalaagh.com/og-image.png"],
+    ...(thumbnail ? { thumbnailUrl: [thumbnail] } : {}),
     uploadDate: video.published_at,
     url,
-    ...(ytId
-      ? { embedUrl: `https://www.youtube.com/embed/${ytId}` }
+    ...(embedUrl
+      ? { embedUrl }
       : { contentUrl: video.video_url }),
     publisher: {
       "@type": "Organization",
@@ -162,27 +148,25 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
           maxWidth: video.video_type === "short" ? 400 : "100%",
         }}
       >
-        {(() => {
-          const ytId = video.video_url.match(/[?&]v=([^&]+)/)?.[1];
-          return ytId ? (
-            <div style={{ position: "relative", paddingBottom: video.video_type === "short" ? "177.78%" : "56.25%", height: 0 }}>
-              <iframe
-                src={`https://www.youtube.com/embed/${ytId}?rel=0`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none", display: "block" }}
-              />
-            </div>
-          ) : (
-            <video
-              src={video.video_url}
-              controls
-              className="w-full"
-              poster={video.thumbnail_url ?? undefined}
-              style={{ display: "block", maxHeight: video.video_type === "short" ? "80vh" : "70vh" }}
+        {embedUrl ? (
+          <div style={{ position: "relative", paddingBottom: video.video_type === "short" ? "177.78%" : "56.25%", height: 0 }}>
+            <iframe
+              src={embedUrl}
+              title={video.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none", display: "block" }}
             />
-          );
-        })()}
+          </div>
+        ) : (
+          <video
+            src={video.video_url}
+            controls
+            className="w-full"
+            poster={thumbnail}
+            style={{ display: "block", maxHeight: video.video_type === "short" ? "80vh" : "70vh" }}
+          />
+        )}
       </div>
 
       <h1
@@ -199,7 +183,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       )}
 
       {video.description && (() => {
-        const clean = cleanDesc(video.description);
+        const clean = cleanVideoDescription(video.description);
         return clean ? (
           <div
             className="text-sm leading-loose mb-3 whitespace-pre-wrap"
