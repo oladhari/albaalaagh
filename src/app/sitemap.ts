@@ -29,25 +29,22 @@ type SitemapVideo = {
   created_at: string;
 };
 
-async function getAllPublishedVideos(): Promise<SitemapVideo[]> {
-  const videos: SitemapVideo[] = [];
+async function getSitemapRows<T>(
+  section: string,
+  readPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const rows: T[] = [];
 
   for (let from = 0; ; from += SUPABASE_PAGE_SIZE) {
-    const { data, error } = await supabaseAdmin
-      .from("site_videos")
-      .select("id, published_at, created_at")
-      .eq("published", true)
-      .order("id", { ascending: true })
-      .range(from, from + SUPABASE_PAGE_SIZE - 1);
+    const { data, error } = await readPage(from, from + SUPABASE_PAGE_SIZE - 1);
+    if (error) throw new Error(`Unable to build ${section} sitemap: ${error.message}`);
 
-    if (error) throw new Error(`Unable to build video sitemap: ${error.message}`);
-
-    const page = (data ?? []) as SitemapVideo[];
-    videos.push(...page);
+    const page = data ?? [];
+    rows.push(...page);
     if (page.length < SUPABASE_PAGE_SIZE) break;
   }
 
-  return videos;
+  return rows;
 }
 
 function latestDate(rows: Array<{ published_at?: string | null; created_at?: string | null }>) {
@@ -61,26 +58,29 @@ function latestDate(rows: Array<{ published_at?: string | null; created_at?: str
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ data: newsData, error: newsError }, { data: articleData, error: articleError }, videos] = await Promise.all([
-    supabaseAdmin
+  const [news, articles, videos] = await Promise.all([
+    getSitemapRows<SitemapNews>("news", (from, to) => supabaseAdmin
       .from("news")
-      .select("id, slug, published_at, news_citations(id)")
+      .select("id, slug, published_at, news_citations!inner(id)")
       .eq("source", "البلاغ")
       .eq("status", "approved")
-      .order("published_at", { ascending: false }),
-    supabaseAdmin
+      .order("id")
+      .range(from, to)),
+    getSitemapRows<SitemapArticle>("article", (from, to) => supabaseAdmin
       .from("articles")
       .select("id, slug, published_at, category")
       .eq("published", true)
-      .order("published_at", { ascending: false }),
-    getAllPublishedVideos(),
+      .eq("status", "published")
+      .order("id")
+      .range(from, to)),
+    getSitemapRows<SitemapVideo>("video", (from, to) => supabaseAdmin
+      .from("site_videos")
+      .select("id, published_at, created_at")
+      .eq("published", true)
+      .order("id")
+      .range(from, to)),
   ]);
 
-  if (newsError) throw new Error(`Unable to build news sitemap: ${newsError.message}`);
-  if (articleError) throw new Error(`Unable to build article sitemap: ${articleError.message}`);
-
-  const news = (newsData ?? []) as SitemapNews[];
-  const articles = (articleData ?? []) as SitemapArticle[];
   const latestNews = latestDate(news);
   const latestArticle = latestDate(articles);
   const latestVideo = latestDate(videos);
@@ -90,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE,                         ...(latestSiteContent ? { lastModified: latestSiteContent } : {}), changeFrequency: "daily",   priority: 1.0 },
     { url: `${BASE}/news`,               ...(latestNews ? { lastModified: latestNews } : {}),               changeFrequency: "daily",   priority: 0.9 },
     { url: `${BASE}/interviews`,         ...(latestVideo ? { lastModified: latestVideo } : {}),             changeFrequency: "daily",   priority: 0.9 },
+    { url: `${BASE}/shorts`,                                                                              changeFrequency: "daily",   priority: 0.8 },
     { url: `${BASE}/from-programmes`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/reports`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/articles`,           ...(latestArticle ? { lastModified: latestArticle } : {}),         changeFrequency: "weekly",  priority: 0.8 },
@@ -103,7 +104,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/terms-of-use`,       changeFrequency: "yearly",  priority: 0.3 },
   ];
 
-  const newsPages: MetadataRoute.Sitemap = news.filter((n) => (n.news_citations?.length ?? 0) > 0).map((n) => ({
+  const newsPages: MetadataRoute.Sitemap = news.map((n) => ({
     url:             `${BASE}${newsPath(n)}`,
     lastModified:    new Date(n.published_at),
     changeFrequency: "never",

@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { supabaseAdmin } from "@/lib/supabase";
 import { hasAdminSession } from "@/lib/admin-auth";
@@ -41,7 +41,10 @@ export default async function ProgrammeArticlePage({ params, searchParams }: Pro
   if (!result) notFound();
   const { report, preview } = result;
   const canonicalPath = programmeArticlePath(report);
-  if (`/from-programmes/${slug}` !== canonicalPath) redirect(`${canonicalPath}${preview ? "?preview=1" : ""}`);
+  if (`/from-programmes/${slug}` !== canonicalPath) {
+    if (preview) redirect(`${canonicalPath}?preview=1`);
+    permanentRedirect(canonicalPath);
+  }
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: report.title, description: report.excerpt, image: report.cover_image, datePublished: report.published_at, author: { "@type": "Organization", name: "قناة البلاغ الرقمية" }, publisher: { "@type": "Organization", name: "قناة البلاغ الرقمية" }, mainEntityOfPage: `https://www.albaalaagh.com${canonicalPath}` };
   return <>{!preview && <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}<ReportBody report={report} preview={preview} /></>;

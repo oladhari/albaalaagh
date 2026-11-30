@@ -1,10 +1,13 @@
 import { expect, it, vi } from "vitest";
-import TaqrirPage, { generateMetadata } from "@/app/(site)/taqrir/[slug]/page";
+import TaqrirPage, { generateMetadata } from "@/app/(content)/taqrir/[slug]/page";
 
 const reports = vi.hoisted(() => [
   { id: "8d37ccf6-be7f-4e2f-8a7e-6cc0a21b8342", slug: "pending-report", status: "pending", title: "Pending title" },
   { id: "d53e0902-1fab-4c34-9fd1-b7de3dd767bb", slug: "former-report", status: "rejected", title: "Rejected title" },
   { id: "686f0efd-9d5d-4eaf-850d-7a0ca5f4af99", slug: "published-report", status: "approved", title: "Published title" },
+  { id: "bd29b8c0-9522-439f-a85d-5c227216f3d1", slug: "alnaeb-alsabq-approved", status: "approved", title: "Historical title" },
+  { id: "3f17bad9-a98a-4d5f-a416-e30174fcf4f6", slug: "ambiguous-first", status: "approved", title: "First match" },
+  { id: "370c9d91-2393-4257-b65d-c87c522796c4", slug: "ambiguous-second", status: "approved", title: "Second match" },
 ].map((report) => ({ ...report, source: "البلاغ" })));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -48,4 +51,10 @@ it("still exposes metadata for approved reports through canonical and legacy loo
   for (const slug of [report.slug, report.id.replaceAll("-", ""), "published-"]) {
     expect(await generateMetadata(props(slug))).toMatchObject({ title: "Published title | البلاغ" });
   }
+});
+
+it("resolves a known shortened permalink only when the published match is unique", async () => {
+  expect(await generateMetadata(props("alnaeb-alsabq"))).toMatchObject({ title: "Historical title | البلاغ" });
+  expect(await generateMetadata(props("ambiguous-"))).toEqual({});
+  await expect(TaqrirPage(props("ambiguous-"))).rejects.toThrow("404");
 });

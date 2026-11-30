@@ -5,7 +5,7 @@ vi.mock("@/lib/admin-auth", () => ({ hasAdminSession: async () => mocks.admin })
 vi.mock("@/lib/supabase", () => ({ supabaseAdmin: { from: () => {
   const chain = { select: () => chain, in: (...args: unknown[]) => { mocks.categories.push(args); return chain; }, eq: (...args: unknown[]) => { mocks.eq.push(args); return chain; }, single: async () => ({ data: mocks.row, error: null }) }; return chain;
 } } }));
-import { generateMetadata } from "@/app/(site)/from-programmes/[slug]/page";
+import { generateMetadata } from "@/app/(content)/from-programmes/[slug]/page";
 const row = { id: "c8306fdb-205c-42a6-b071-ce859edcbaac", slug: "schoolTime202610", title: "التوقيت المدرسي", excerpt: "قراءة في الحلقة", cover_image: "https://media.albaalaagh.com/episode.jpg", published_at: "2026-10-24T07:00:00Z" };
 const props = (preview?: string) => ({ params: Promise.resolve({ slug: row.slug }), searchParams: Promise.resolve({ preview }) });
 beforeEach(() => { mocks.row = null; mocks.admin = false; mocks.eq.length = 0; mocks.categories.length = 0; });
