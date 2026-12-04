@@ -21,6 +21,7 @@ describe("videoDescription", () => {
   it("uses the title when the source has no editorial description", () => {
     expect(videoDescription(null, title)).toBe(title);
     expect(videoDescription(`${title}\n\n#البلاغ`, title)).toBe(title);
+    expect(videoDescription(`${title}\r\nإعداد\r\nالدكتور شكري مجولي\r\nتقديم\r\nأسامة العذاري`, title)).toBe(title);
   });
 
   it("uses the synopsis instead of a guest biography or the broadcast schedule", () => {
