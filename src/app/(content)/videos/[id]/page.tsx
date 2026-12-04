@@ -115,6 +115,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   const embedUrl = videoEmbedUrl(video.video_url);
   const thumbnail = videoThumbnailUrl(video.thumbnail_url);
   const description = videoDescription(video.description, video.title);
+  const isShort = video.video_type === "short";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
@@ -137,25 +138,17 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10" dir="rtl">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10" dir="rtl">
       <script
         nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-sm mb-6 hover:opacity-70 transition-opacity"
-        style={{ color: "var(--color-text-muted)" }}
-      >
-        → العودة إلى الرئيسية
-      </Link>
-
       <div
         className="rounded-2xl overflow-hidden mb-6 mx-auto"
         style={{
           background: "var(--color-bg)",
-          maxWidth: video.video_type === "short" ? 400 : "100%",
+          maxWidth: isShort ? 400 : "100%",
         }}
       >
         {embedUrl ? (
@@ -172,9 +165,11 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
           <video
             src={video.video_url}
             controls
-            className="w-full"
+            playsInline
+            preload="metadata"
+            className="block w-full object-contain"
             poster={thumbnail}
-            style={{ display: "block", maxHeight: video.video_type === "short" ? "80vh" : "70vh" }}
+            style={{ aspectRatio: isShort ? "9 / 16" : "16 / 9", maxHeight: isShort ? "80vh" : "70vh" }}
           />
         )}
       </div>
@@ -223,6 +218,9 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       )}
 
       <ShareButtons title={video.title} url={url} />
+      <Link href="/" className="mt-6 inline-block text-sm text-text-muted hover:opacity-70">
+        → العودة إلى الرئيسية
+      </Link>
     </div>
   );
 }
