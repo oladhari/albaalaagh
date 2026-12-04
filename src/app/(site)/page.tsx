@@ -13,7 +13,9 @@ import NewsTicker from "@/components/sections/NewsTicker";
 import LiveBanner from "@/components/sections/LiveBanner";
 import PlaylistsSection from "@/components/sections/PlaylistsSection";
 import { fetchActiveLiveStream } from "@/lib/youtube";
-import { BookOpen, FileText } from "lucide-react";
+import { videoPath } from "@/lib/public-urls";
+import { SHORTS_PLAYLIST_IDS } from "@/lib/shorts-playlists";
+import { BookOpen, FileText, Play } from "lucide-react";
 
 export const revalidate = 120;
 
@@ -34,6 +36,23 @@ async function getLatestNews() {
     .order("published_at", { ascending: false })
     .limit(6);
   return data ?? [];
+}
+
+async function getLatestEpisode() {
+  const { data, error } = await supabaseAdmin.from("site_videos")
+    .select("id, title, thumbnail_url")
+    .eq("published", true)
+    .in("video_type", ["interview", "live"])
+    .not("playlist_id", "is", null)
+    .not("playlist_id", "in", `(${SHORTS_PLAYLIST_IDS.join(",")})`)
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .order("id")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
 }
 
 async function getArticlesCount() {
@@ -67,6 +86,7 @@ function formatCount(n: number): string {
 }
 
 const getCachedLatestNews = unstable_cache(getLatestNews, ["home-latest-news"], { revalidate: 120 });
+const getCachedLatestEpisode = unstable_cache(getLatestEpisode, ["home-latest-episode"], { revalidate: 120, tags: ["public-programmes"] });
 const getCachedEditorial = unstable_cache(getHomeEditorialSections, ["home-editorial"], { revalidate: 60 });
 const getCachedCounts = unstable_cache(async () => Promise.all([
   getArticlesCount(), getInterviewsCount(), getPlaylistsCount(),
@@ -74,12 +94,13 @@ const getCachedCounts = unstable_cache(async () => Promise.all([
 const getCachedLiveStream = unstable_cache(fetchActiveLiveStream, ["home-active-live"], { revalidate: 120 });
 
 export default async function HomePage() {
-  const [news, editorialSections, [articlesCount, interviewsCount, playlistsCount], playlistsWithVideos, liveStream, requestHeaders] = await Promise.all([
+  const [news, editorialSections, [articlesCount, interviewsCount, playlistsCount], playlistsWithVideos, liveStream, latestEpisode, requestHeaders] = await Promise.all([
     getCachedLatestNews(),
     getCachedEditorial(),
     getCachedCounts(),
     getHomePlaylists(),
     getCachedLiveStream(),
+    getCachedLatestEpisode().catch(() => null),
     headers(),
   ]);
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
@@ -136,15 +157,35 @@ export default async function HomePage() {
                   منبر إعلامي تونسي مستقل يؤمن بحرية الكلمة — نُجري حوارات معمقة مع شخصيات سياسية وفكرية بارزة، ونواكب الحدث التونسي والعربي والدولي.
                 </p>
 
+                <div className="mb-5 flex flex-wrap items-start gap-3 sm:items-center">
+                  <Link
+                    href="/interviews"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-black text-[#111008] hover:opacity-90"
+                  >
+                    <Play className="size-4" aria-hidden="true" />
+                    البرامج والحلقات
+                  </Link>
+                  {latestEpisode && (
+                    <Link
+                      href={videoPath(latestEpisode.id)}
+                      className="group flex min-w-0 max-w-full items-center gap-3 rounded-xl border border-border bg-bg px-3 py-2 hover:border-gold"
+                    >
+                      {latestEpisode.thumbnail_url && (
+                        <img src={latestEpisode.thumbnail_url} alt="" width={88} height={50} className="aspect-video w-16 shrink-0 rounded-md object-cover sm:w-[88px]" />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-gold">أحدث حلقة</span>
+                        <span className="block max-w-80 text-sm font-semibold leading-snug text-text group-hover:text-gold">{latestEpisode.title}</span>
+                      </span>
+                    </Link>
+                  )}
+                </div>
+
                 {/* Section links */}
                 <div className="flex flex-wrap gap-3">
                   {[
                     { href: "/reports", label: "تقارير", icon: <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> },
                     { href: "/from-programmes", label: "من برامجنا", icon: <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> },
-                    {
-                      href: "/interviews", label: "المقابلات",
-                      icon: <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6.5 9a1 1 0 0 1 1 1 7.5 7.5 0 0 1-6.5 7.42V21h3a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2h3v-2.58A7.5 7.5 0 0 1 4.5 11a1 1 0 0 1 2 0 5.5 5.5 0 0 0 11 0 1 1 0 0 1 1-1z"/></svg>,
-                    },
                     {
                       href: "/news", label: "الأخبار",
                       icon: <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0"><path d="M20 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zm-1 16H5V5h14v14zM7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z"/></svg>,

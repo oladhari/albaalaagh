@@ -85,7 +85,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2">
               {[
-                ["/interviews",    "المقابلات"],
+                ["/interviews",    "البرامج والحلقات"],
                 ["/news",          "الأخبار"],
                 ["/reports", "تقارير"],
                 ["/from-programmes", "من برامجنا"],
