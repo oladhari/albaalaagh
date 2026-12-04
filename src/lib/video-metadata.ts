@@ -15,11 +15,11 @@ export function videoDescription(description: string | null, title: string): str
   const paragraphs = cleanVideoDescription(description ?? "").split(/\n\s*\n/);
   const first = paragraphs
     .map((paragraph) => {
-      const lines = paragraph.split("\n").map(normalize).map(line =>
-        line.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ""));
       // Guest credits and biographies are often grouped before the episode synopsis.
-      if (/^ضيف(?:ة)? الحلقة(?:\s|:|$)/.test(lines[0])) return "";
-      return lines.filter(line => line && line !== normalizedTitle && !isCreditOrPromotion(line)).join(" ");
+      if (/^(?:👤\s*ضيف(?:ة)? الحلقة|ضيف(?:ة)? الحلقة\s*[:：])/.test(paragraph.trimStart())) return "";
+      return paragraph.split("\n").map(normalize)
+        .map(line => line.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ""))
+        .filter(line => line && line !== normalizedTitle && !isCreditOrPromotion(line)).join(" ");
     })
     .find(Boolean);
 
