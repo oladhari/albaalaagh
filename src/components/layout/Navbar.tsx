@@ -9,7 +9,7 @@ import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/",            label: "الرئيسية"  },
-  { href: "/interviews",    label: "المقابلات"    },
+  { href: "/interviews",    label: "البرامج والحلقات"    },
   { href: "/shorts",        label: "مقاطع"        },
   { href: "/news",          label: "الأخبار"      },
   { href: "/reports", label: "تقارير" },

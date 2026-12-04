@@ -17,6 +17,25 @@ export const metadata = {
 
 const PAGE_SIZE = 24;
 
+function dateFilter(value: string | undefined) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value) ? value : null;
+}
+
+function searchFilters(q: string | null, playlists: { id: string; name: string }[]) {
+  // Search each word across the available metadata. Tokens contain no
+  // PostgREST filter syntax, so punctuation and wildcard input stay literal separators.
+  const words = [...new Set(q?.toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? [])];
+  return words.slice(0, 12).map(word => {
+    const pattern = `%${word}%`;
+    const matchingPlaylists = playlists.filter(p => p.name.toLowerCase().includes(word)).map(p => p.id);
+    const filters = [`title.ilike.${pattern}`, `description.ilike.${pattern}`, `hashtags.ilike.${pattern}`];
+    if (matchingPlaylists.length) filters.push(`playlist_id.in.(${matchingPlaylists.join(",")})`);
+    return filters.join(",");
+  });
+}
+
 async function getData(
   playlistId: string | null,
   page: number,
@@ -32,6 +51,8 @@ async function getData(
   // Hide shorts playlists from the interviews sidebar
   const playlists = (allPlaylists ?? []).filter(p => !SHORTS_PLAYLIST_IDS.includes(p.id));
 
+  const filters = searchFilters(q, playlists);
+
   if (playlistId) {
     // Selected programmes show their complete available archive.
     let plQuery = supabaseAdmin
@@ -39,7 +60,7 @@ async function getData(
       .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id", { count: "exact" })
       .eq("published", true)
       .eq("playlist_id", playlistId);
-    if (q) plQuery = plQuery.ilike("title", `%${q}%`);
+    for (const filter of filters) plQuery = plQuery.or(filter);
     if (dateFrom) plQuery = plQuery.gte("published_at", dateFrom);
     if (dateTo) plQuery = plQuery.lte("published_at", `${dateTo}T23:59:59`);
 
@@ -66,7 +87,7 @@ async function getData(
     .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id", { count: "exact" })
     .eq("published", true)
     .not("playlist_id", "is", null);
-  if (q) query = query.ilike("title", `%${q}%`);
+  for (const filter of filters) query = query.or(filter);
   if (dateFrom) query = query.gte("published_at", dateFrom);
   if (dateTo) query = query.lte("published_at", `${dateTo}T23:59:59`);
 
@@ -75,10 +96,12 @@ async function getData(
     query = query.neq("playlist_id", id);
   }
 
-  const { data: videos, count } = await query
+  const { data: videos, count, error } = await query
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
     .range(from, to);
+  if (error) throw new Error("تعذّر تحميل حلقات الأرشيف");
 
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
 
@@ -90,14 +113,16 @@ async function getData(
 export default async function InterviewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ playlist?: string; page?: string; q?: string; from?: string; to?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params     = await searchParams;
-  const playlistId = params.playlist ?? null;
-  const page       = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
-  const q          = params.q?.trim() || null;
-  const dateFrom   = params.from || null;
-  const dateTo     = params.to || null;
+  const params = await searchParams;
+  const param = (key: string) => typeof params[key] === "string" ? params[key] : undefined;
+  const playlist = param("playlist");
+  const playlistId = playlist && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(playlist) ? playlist : null;
+  const page = Math.max(1, parseInt(param("page") ?? "1", 10) || 1);
+  const q = param("q")?.trim().slice(0, 160) || null;
+  const dateFrom = dateFilter(param("from"));
+  const dateTo = dateFilter(param("to"));
 
   const hdrs = await headers();
   const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || hdrs.get("x-real-ip") || "unknown";

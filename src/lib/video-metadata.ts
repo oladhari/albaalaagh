@@ -14,12 +14,23 @@ export function videoDescription(description: string | null, title: string): str
   const normalizedTitle = normalize(title);
   const paragraphs = cleanVideoDescription(description ?? "").split(/\n\s*\n/);
   const first = paragraphs
-    .map((paragraph) => paragraph.split(/\n/).map(normalize)
-      .filter((line) => line && line !== normalizedTitle && !/^(?:#|https?:\/\/)/i.test(line))
-      .join(" "))
+    .map((paragraph) => {
+      const lines = paragraph.split("\n").map(normalize).map(line =>
+        line.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ""));
+      // Guest credits and biographies are often grouped before the episode synopsis.
+      if (/^ضيف(?:ة)? الحلقة(?:\s|:|$)/.test(lines[0])) return "";
+      return lines.filter(line => line && line !== normalizedTitle && !isCreditOrPromotion(line)).join(" ");
+    })
     .find(Boolean);
 
-  return first?.slice(0, 250).trim() || normalizedTitle;
+  if (!first) return normalizedTitle;
+  if (first.length <= 250) return first;
+  const cutoff = first.lastIndexOf(" ", 249);
+  return `${first.slice(0, cutoff > 0 ? cutoff : 249).trimEnd()}…`;
+}
+
+function isCreditOrPromotion(line: string): boolean {
+  return /^(?:#|https?:\/\/|(?:إعداد|اعداد)\s+(?:و\s*)?تقديم|(?:موعد|تاريخ) البث|بث مباشر على|على قناة البلاغ الرقمية|كونوا في الموعد|تابعوا الحلقة|الساعة\s+\d|\d{1,2}:\d{2}|(?:الاثنين|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)\s+\d)/iu.test(line);
 }
 
 export function videoEmbedUrl(url: string): string | undefined {

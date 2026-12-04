@@ -79,16 +79,19 @@ export default function InterviewsClient({
       {/* Search + date filters */}
       <div className="flex flex-wrap items-center gap-3 mb-4" dir="rtl">
         <input
-          type="text"
+          type="search"
+          aria-label="ابحث بالعنوان أو الضيف أو البرنامج أو الموضوع"
+          maxLength={160}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="ابحث بعنوان الحلقة…"
+          placeholder="ابحث بالعنوان أو الضيف أو البرنامج أو الموضوع…"
           className="flex-1 min-w-[200px] px-4 py-2 rounded-full text-sm outline-none"
           style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
         />
         <div className="flex items-center gap-2" dir="ltr">
           <input
             type="date"
+            aria-label="من تاريخ"
             value={dateFrom ?? ""}
             onChange={(e) => setDateFrom(e.target.value)}
             className="px-3 py-2 rounded-full text-sm outline-none"
@@ -97,6 +100,7 @@ export default function InterviewsClient({
           <span className="text-sm" style={{ color: "var(--color-text-muted)" }}>→</span>
           <input
             type="date"
+            aria-label="إلى تاريخ"
             value={dateTo ?? ""}
             onChange={(e) => setDateTo(e.target.value)}
             className="px-3 py-2 rounded-full text-sm outline-none"

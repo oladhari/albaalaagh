@@ -22,4 +22,14 @@ describe("videoDescription", () => {
     expect(videoDescription(null, title)).toBe(title);
     expect(videoDescription(`${title}\n\n#البلاغ`, title)).toBe(title);
   });
+
+  it("uses the synopsis instead of a guest biography or the broadcast schedule", () => {
+    expect(videoDescription([
+      title,
+      "👤 ضيف الحلقة: الأستاذ أحمد كامل\nصحفي وباحث في الشؤون السياسية والإعلامية",
+      "📅 السبت 28 نوفمبر 2026\n🕘 الساعة 21:00 بتوقيت تونس\n📺 بث مباشر على قناة البلاغ الرقمية",
+      "🎙️ إعداد وتقديم: أسامة العذاري",
+      "🌍 تتناول الحلقة دور وسائل الإعلام في تشكيل الرأي العام.",
+    ].join("\n\n"), title)).toBe("تتناول الحلقة دور وسائل الإعلام في تشكيل الرأي العام.");
+  });
 });
