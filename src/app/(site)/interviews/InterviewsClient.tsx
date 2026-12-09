@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import SiteVideoCard from "@/components/ui/SiteVideoCard";
+import { FEATURED_PROGRAMMES, RAMADAN_ARCHIVE } from "./archive";
 
 interface Playlist { id: string; name: string; }
 interface SiteVideo {
@@ -72,7 +73,23 @@ export default function InterviewsClient({
     navigate({ q: null, from: null, to: null, page: null });
   };
 
-  const visiblePlaylists = playlists.filter(p => p.id !== "__none__");
+  const featured = FEATURED_PROGRAMMES.flatMap(name => playlists.filter(p => p.name === name));
+  const featuredIds = new Set(featured.map(p => p.id));
+  const otherPlaylists = playlists.filter(p => !featuredIds.has(p.id))
+    .sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  const otherSelection = otherPlaylists.some(p => p.id === activePlaylistId) ? activePlaylistId : "";
+  const videoGroups: { year: string | null; videos: SiteVideo[] }[] = [];
+
+  if (activePlaylistId === RAMADAN_ARCHIVE.id) {
+    for (const video of videos) {
+      const year = video.published_at?.slice(0, 4) ?? "بلا تاريخ";
+      const previous = videoGroups.at(-1);
+      if (previous?.year === year) previous.videos.push(video);
+      else videoGroups.push({ year, videos: [video] });
+    }
+  } else {
+    videoGroups.push({ year: null, videos });
+  }
 
   return (
     <>
@@ -118,33 +135,36 @@ export default function InterviewsClient({
         )}
       </div>
 
-      {/* Playlist filter tabs */}
-      <div className="flex flex-wrap gap-2 mb-6 overflow-x-auto pb-1" dir="rtl">
-        <button
-          onClick={() => setPlaylist(null)}
-          className="px-4 py-1.5 rounded-full text-sm font-bold shrink-0 transition-all"
-          style={{
-            background: !activePlaylistId ? "linear-gradient(135deg, #C9A844, #9A7B28)" : "rgba(201,168,68,0.08)",
-            color: !activePlaylistId ? "#111008" : "var(--color-gold)",
-            border: "1px solid rgba(201,168,68,0.3)",
-          }}
-        >
-          الكل
-        </button>
-        {visiblePlaylists.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => setPlaylist(activePlaylistId === p.id ? null : p.id)}
-            className="px-4 py-1.5 rounded-full text-sm font-bold shrink-0 transition-all"
-            style={{
-              background: activePlaylistId === p.id ? "linear-gradient(135deg, #C9A844, #9A7B28)" : "rgba(201,168,68,0.08)",
-              color: activePlaylistId === p.id ? "#111008" : "var(--color-gold)",
-              border: "1px solid rgba(201,168,68,0.3)",
-            }}
+      <div className="mb-6 space-y-3" dir="rtl" role="group" aria-label="تصفية حسب البرنامج">
+        <div className="flex flex-wrap gap-2">
+          {[{ id: null, name: "الكل" }, ...featured].map(p => (
+            <button
+              key={p.id ?? "all"}
+              type="button"
+              aria-pressed={activePlaylistId === p.id}
+              onClick={() => setPlaylist(p.id)}
+              className="px-4 py-1.5 rounded-full text-sm font-bold transition-colors"
+              style={{
+                background: activePlaylistId === p.id ? "linear-gradient(135deg, #C9A844, #9A7B28)" : "rgba(201,168,68,0.08)",
+                color: activePlaylistId === p.id ? "#111008" : "var(--color-gold)",
+                border: "1px solid rgba(201,168,68,0.3)",
+              }}
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+        {otherPlaylists.length > 0 && (
+          <select
+            aria-label="المزيد من البرامج"
+            value={otherSelection ?? ""}
+            onChange={event => setPlaylist(event.target.value || null)}
+            className="w-full sm:w-auto sm:min-w-60 max-w-full rounded-xl border border-border bg-bg-card px-3 py-2 text-sm text-text"
           >
-            {p.name}
-          </button>
-        ))}
+            <option value="">المزيد من البرامج</option>
+            {otherPlaylists.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        )}
       </div>
 
       {/* Count */}
@@ -163,12 +183,15 @@ export default function InterviewsClient({
           </p>
         </div>
       ) : (
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 transition-opacity duration-200"
-          style={{ opacity: isPending ? 0.4 : 1, pointerEvents: isPending ? "none" : "auto" }}
-        >
-          {videos.map((v) => (
-            <SiteVideoCard key={v.id} {...v} />
+        <div className="space-y-8 transition-opacity duration-200" aria-busy={isPending}
+          style={{ opacity: isPending ? 0.4 : 1, pointerEvents: isPending ? "none" : "auto" }}>
+          {videoGroups.map(group => (
+            <div key={group.year ?? "all"}>
+              {group.year && <h2 className="mb-4 border-b border-border pb-2 text-lg font-bold text-text">{group.year}</h2>}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {group.videos.map(v => <SiteVideoCard key={v.id} {...v} />)}
+              </div>
+            </div>
           ))}
         </div>
       )}

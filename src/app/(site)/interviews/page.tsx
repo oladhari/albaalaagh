@@ -6,6 +6,10 @@ import { SHORTS_PLAYLIST_IDS } from "@/lib/shorts-playlists";
 import { isRateLimited } from "@/lib/rate-limit";
 import SectionHeader from "@/components/ui/SectionHeader";
 import InterviewsClient from "./InterviewsClient";
+import {
+  RAMADAN_ARCHIVE, archiveNavigation, archivePlaylistFilters, archivePlaylistName,
+  resolveArchivePlaylist, sortRamadanArchive,
+} from "./archive";
 
 export const revalidate = 60;
 
@@ -29,28 +33,34 @@ function searchFilters(q: string | null, playlists: { id: string; name: string }
   const words = [...new Set(q?.toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? [])];
   return words.slice(0, 12).map(word => {
     const pattern = `%${word}%`;
-    const matchingPlaylists = playlists.filter(p => p.name.toLowerCase().includes(word)).map(p => p.id);
+    const matchingPlaylists = [...playlists, RAMADAN_ARCHIVE].filter(p =>
+      p.name.toLowerCase().includes(word) || archivePlaylistName(p).toLowerCase().includes(word)
+    );
     const filters = [`title.ilike.${pattern}`, `description.ilike.${pattern}`, `hashtags.ilike.${pattern}`];
-    if (matchingPlaylists.length) filters.push(`playlist_id.in.(${matchingPlaylists.join(",")})`);
+    filters.push(...new Set(matchingPlaylists.flatMap(p => archivePlaylistFilters(p.id, playlists))));
     return filters.join(",");
   });
 }
 
 async function getData(
-  playlistId: string | null,
+  requestedPlaylistId: string | null,
   page: number,
   q: string | null,
   dateFrom: string | null,
   dateTo: string | null
 ) {
-  const { data: allPlaylists } = await supabaseAdmin
+  const { data: allPlaylists, error: playlistError } = await supabaseAdmin
     .from("playlists")
     .select("id, name")
     .order("display_order", { ascending: true });
 
-  // Hide shorts playlists from the interviews sidebar
+  if (playlistError) throw new Error("تعذّر تحميل قوائم البرامج");
+
+  // Clips and Shorts have their own public archive.
   const playlists = (allPlaylists ?? []).filter(p => !SHORTS_PLAYLIST_IDS.includes(p.id));
 
+  const playlistId = resolveArchivePlaylist(requestedPlaylistId, playlists);
+  const navigation = archiveNavigation(playlists, playlistId);
   const filters = searchFilters(q, playlists);
 
   if (playlistId) {
@@ -58,8 +68,12 @@ async function getData(
     let plQuery = supabaseAdmin
       .from("site_videos")
       .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id", { count: "exact" })
-      .eq("published", true)
-      .eq("playlist_id", playlistId);
+      .eq("published", true);
+    const programmeFilters = archivePlaylistFilters(playlistId, playlists);
+    if (!programmeFilters.length) {
+      return { playlists: navigation, playlistId, videos: [], totalCount: 0, page: 1, totalPages: 1 };
+    }
+    plQuery = plQuery.or(programmeFilters.join(","));
     for (const filter of filters) plQuery = plQuery.or(filter);
     if (dateFrom) plQuery = plQuery.gte("published_at", dateFrom);
     if (dateTo) plQuery = plQuery.lte("published_at", `${dateTo}T23:59:59`);
@@ -73,10 +87,12 @@ async function getData(
       rows.push(...(data ?? []));
       if ((data?.length ?? 0) < 1000) break;
     }
-    const videos = deduplicatePlaylistEpisodes(rows).map(video => ({
+    const archive = deduplicatePlaylistEpisodes(rows);
+    const orderedArchive = playlistId === RAMADAN_ARCHIVE.id ? sortRamadanArchive(archive, playlists) : archive;
+    const videos = orderedArchive.map(video => ({
       ...video, description: video.description?.slice(0, 300) ?? null,
     }));
-    return { playlists, videos, totalCount: videos.length, page: 1, totalPages: 1 };
+    return { playlists: navigation, playlistId, videos, totalCount: videos.length, page: 1, totalPages: 1 };
   }
 
   const from = (page - 1) * PAGE_SIZE;
@@ -105,7 +121,7 @@ async function getData(
 
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
 
-  return { playlists, videos: (videos ?? []).map(video => ({
+  return { playlists: navigation, playlistId, videos: (videos ?? []).map(video => ({
     ...video, description: video.description?.slice(0, 300) ?? null,
   })), totalCount: count ?? 0, page, totalPages };
 }
@@ -118,7 +134,8 @@ export default async function InterviewsPage({
   const params = await searchParams;
   const param = (key: string) => typeof params[key] === "string" ? params[key] : undefined;
   const playlist = param("playlist");
-  const playlistId = playlist && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(playlist) ? playlist : null;
+  const requestedPlaylistId = playlist === RAMADAN_ARCHIVE.id || (playlist && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(playlist))
+    ? playlist ?? null : null;
   const page = Math.max(1, parseInt(param("page") ?? "1", 10) || 1);
   const q = param("q")?.trim().slice(0, 160) || null;
   const dateFrom = dateFilter(param("from"));
@@ -130,9 +147,9 @@ export default async function InterviewsPage({
   // blocks scripted flooding of the count-exact query behind every filter change.
   const limited = isRateLimited(`interviews-page:${ip}`, 60, 60_000);
 
-  const { playlists, videos, totalCount, totalPages } = limited
-    ? { playlists: [], videos: [], totalCount: 0, totalPages: 1 }
-    : await getData(playlistId, page, q, dateFrom, dateTo);
+  const { playlists, playlistId, videos, totalCount, totalPages } = limited
+    ? { playlists: [], playlistId: null, videos: [], totalCount: 0, totalPages: 1 }
+    : await getData(requestedPlaylistId, page, q, dateFrom, dateTo);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" dir="rtl">
