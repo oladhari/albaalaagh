@@ -19,6 +19,7 @@ type NewsSuggestion = {
 // Source order only breaks ties inside the same editorial topic.
 const SOURCE_PRIORITY: Record<string, number> = {
   "رئاسة الحكومة التونسية": 1,
+  "وكالة تونس إفريقيا للأنباء": 2,
   "موزاييك FM": 2,
   "تونيزي تلغراف": 3,
   "نواة": 3,
