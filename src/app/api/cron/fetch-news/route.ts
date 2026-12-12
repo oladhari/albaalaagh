@@ -6,6 +6,7 @@ import { scoreNewsPriority } from "@/lib/news-priority";
 import { classifyNewsBatch, type Classification } from "@/lib/ai/workflows";
 import { requireAdmin } from "@/lib/admin-auth";
 import { isFreshNewsDate, newsFreshnessCutoff, resolveNewsGeo } from "@/lib/news-feed";
+import { fetchTapNewsList } from "@/lib/tap-news-list";
 
 export const maxDuration = 300;
 
@@ -60,7 +61,7 @@ function detectGeoFallback(title: string, source: string): Classification["geo"]
   if (/أمريكا|أوروبا|روسيا|الصين|ترامب|بايدن|بوتين|واشنطن|باريس|لندن|بروكسل/.test(t)) return "international";
   if (/تونس|تونسي|قيس سعيد|الحكومة التونسية|البرلمان التونسي/.test(t)) return "tunisia";
   // Source as tiebreaker only when title gives no signal
-  const TUNISIA_SOURCES = ["تيوميديا", "موزاييك FM", "نواة"];
+  const TUNISIA_SOURCES = ["تيوميديا", "موزاييك FM", "نواة", "وكالة تونس إفريقيا للأنباء"];
   if (TUNISIA_SOURCES.includes(source)) return "tunisia";
   return "arab";
 }
@@ -112,7 +113,7 @@ export async function GET(req: NextRequest) {
   results.dismissed = dismissedCount ?? 0;
   if (dismissError) results.errors.push(`dismiss: ${dismissError.message}`);
 
-  // Step 1: collect all new articles from RSS
+  // Step 1: collect new articles from the configured discovery sources.
   const toInsert: {
     title: string; excerpt: string; url: string;
     source: string; image_url?: string; published_at: string;
@@ -123,10 +124,12 @@ export async function GET(req: NextRequest) {
 
   for (const source of NEWS_SOURCES) {
     try {
-      const feed = await parser.parseURL(source.rss);
-      results.fetched += feed.items.length;
+      const items = "tapListing" in source
+        ? await fetchTapNewsList(source.tapListing)
+        : (await parser.parseURL(source.rss)).items;
+      results.fetched += items.length;
 
-      for (const item of feed.items.slice(0, source.maxItems)) {
+      for (const item of items.slice(0, source.maxItems)) {
         const title = item.title?.trim() || "";
         const url = item.link?.trim() || "";
         if (!url || !title) { results.skipped++; continue; }
