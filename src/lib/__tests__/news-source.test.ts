@@ -40,6 +40,17 @@ describe("news article extraction", () => {
 });
 
 describe("publisher article layouts", () => {
+  it("reads TAP's public article inside its ASP.NET form and rejects teaser-only pages", () => {
+    const url = "https://www.tap.info.tn/ar/Portal-Top-News/20903809-story";
+    const newsCell = `<td class="NewsItemTextForArticle"><p>${story}</p><p>Final detail from the article.</p></td>`;
+    const fixture = (cell: string) => `<meta property="og:title" content="TAP headline"><form><table><tr>${cell}<td class="NewsItemText"><p>RELATED ${story}</p></td></tr></table></form>`;
+    expect(extractNewsSource(fixture(newsCell), url)).toMatchObject({
+      title: "TAP headline",
+      articleText: `${story}\n\nFinal detail from the article.`,
+    });
+    expect(() => extractNewsSource(fixture(""), url)).toThrow();
+  });
+
   it("extracts Tunisie Telegraph's actual body including its final paragraph, excluding page teasers", () => {
     const body = `<p>${story}</p><p>Verified final detail absent from the headline and RSS excerpt.</p>`;
     const html = `<meta name="description" content="Short RSS-like teaser"><article><p>UNRELATED teaser ${story}</p><div class="td_block_wrap tdb_single_content td-post-content tagdiv-type"><div class="tdb-block-inner td-fix-index">${body}</div></div><div><p>UNRELATED next story ${story}</p></div></article>`;
