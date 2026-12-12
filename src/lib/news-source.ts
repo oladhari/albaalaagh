@@ -2,17 +2,25 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import sanitizeHtml from "sanitize-html";
 import { parseDocument, DomUtils } from "htmlparser2";
+import { fetchTapNews, isTapNewsHost } from "./tap-news-fetch";
 
 export class NewsSourceError extends Error {}
 
 const MAX_BYTES = 2_000_000;
 const MAX_TEXT = 20_000;
+const INCOMPLETE_ARTICLE = "تعذّر استخراج نص المقال كاملاً. ألصق نص المصدر للمراجعة بدلاً من التلخيص من عنوان فقط.";
 
 function text(value: string): string {
   return sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ").trim();
+}
+
+function articleParagraphs(body: Parameters<typeof DomUtils.getElementsByTagName>[1]): string {
+  const paragraphs = DomUtils.getElementsByTagName("p", body, true)
+    .map((node) => text(DomUtils.getOuterHTML(node))).filter((p) => p.length >= 2 && !/^(?:نشرت في:|آخر تحديث:|كلمات مفتاحية مرتبطة)/.test(p));
+  return [...new Set(paragraphs)].join("\n\n").slice(0, MAX_TEXT);
 }
 
 // Explicit article fields only: feed snippets, metadata descriptions and arbitrary
@@ -28,10 +36,20 @@ export function extractNewsSource(html: string, sourceUrl?: string) {
   const description = meta("og:description") || meta("description") || meta("twitter:description");
   const candidates: string[] = [];
   const scripts = elements("script");
+  const hostname = sourceUrl ? new URL(sourceUrl).hostname : "";
+
+  // TAP wraps its public article and navigation in a single ASP.NET form.
+  // Read only the dedicated article cell before removing generic form content.
+  if (isTapNewsHost(hostname)) {
+    const body = elements("td").find((node) => node.attribs.class?.split(/\s+/).includes("NewsItemTextForArticle"));
+    const articleText = body ? articleParagraphs(body) : "";
+    if (validArticleText(articleText)) return { title, description, image: meta("og:image") || meta("twitter:image"), articleText };
+    throw new NewsSourceError(INCOMPLETE_ARTICLE);
+  }
 
   // Mosaïque's <article> is an empty hydration shell. Its *actual HTML body*
   // lives here; seoDescription/metadata and other stories are not fallbacks.
-  if (sourceUrl && /(^|\.)mosaiquefm\.net$/i.test(new URL(sourceUrl).hostname)) {
+  if (sourceUrl && /(^|\.)mosaiquefm\.net$/i.test(hostname)) {
     const script = scripts.find((node) => node.attribs.id === "__NEXT_DATA__");
     try {
       const article = JSON.parse(DomUtils.textContent(script ?? document)).props?.pageProps?.pagedata?.article;
@@ -42,7 +60,7 @@ export function extractNewsSource(html: string, sourceUrl?: string) {
   }
 
   // GDACS reports publish evidence in labelled table cells, not article <p>s.
-  if (sourceUrl && /(^|\.)gdacs\.org$/i.test(new URL(sourceUrl).hostname)) {
+  if (sourceUrl && /(^|\.)gdacs\.org$/i.test(hostname)) {
     const summary = DomUtils.findOne((node) => node.attribs.id === "alert_summary_left", document.children, true);
     if (summary) {
       const rows = DomUtils.getElementsByTagName("tr", summary, true).map((row) =>
@@ -82,10 +100,7 @@ export function extractNewsSource(html: string, sourceUrl?: string) {
   const scoped = [...explicit, ...containers.filter((node) => node.name === "article"), ...containers.filter((node) => node.name === "main")];
   for (const node of scoped) candidates.push(DomUtils.getOuterHTML(node));
   for (const body of candidates) {
-    const dom = parseDocument(body);
-    const paragraphs = DomUtils.getElementsByTagName("p", dom, true)
-      .map((node) => text(DomUtils.getOuterHTML(node))).filter((p) => p.length >= 2 && !/^(?:نشرت في:|آخر تحديث:|كلمات مفتاحية مرتبطة)/.test(p));
-    const articleText = [...new Set(paragraphs)].join("\n\n").slice(0, MAX_TEXT);
+    const articleText = articleParagraphs(parseDocument(body));
     if (validArticleText(articleText)) return { title, description, image: meta("og:image") || meta("twitter:image"), articleText };
   }
   for (const body of structuredBodies) {
@@ -94,7 +109,7 @@ export function extractNewsSource(html: string, sourceUrl?: string) {
       return { title, description, image: meta("og:image") || meta("twitter:image"), articleText };
     }
   }
-  throw new NewsSourceError("تعذّر استخراج نص المقال كاملاً. ألصق نص المصدر للمراجعة بدلاً من التلخيص من عنوان فقط.");
+  throw new NewsSourceError(INCOMPLETE_ARTICLE);
 }
 
 function validArticleText(value: string): boolean {
@@ -161,8 +176,11 @@ export async function fetchNewsSource(value: string) {
       ? await publicUrl(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=${encodeURIComponent(eventId)}`)
       : originalUrl;
     for (let redirects = 0; redirects <= 3; redirects++) {
-      const response = await fetch(url, {
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; AlBaalaagh/1.0)" },
+      const tap = isTapNewsHost(url.hostname);
+      if (tap) url.protocol = "https:";
+      const userAgent = "Mozilla/5.0 (compatible; AlBaalaagh/1.0)";
+      const response = tap ? await fetchTapNews(url, userAgent, signal) : await fetch(url, {
+        headers: { "User-Agent": userAgent },
         redirect: "manual", signal,
       });
       if ([301, 302, 303, 307, 308].includes(response.status)) {
