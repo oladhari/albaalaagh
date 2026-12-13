@@ -1,6 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { episodeSourceId } from "./playlist-episodes";
-import { PROGRAMME_ARTICLE_CATEGORY } from "./programme-articles";
+import { PROGRAMME_ARTICLE_CATEGORY, programmeArticlePath } from "./programme-articles";
 import { readProgrammeSource } from "./programme-source";
 import { videoPath } from "./public-urls";
 import { supabaseAdmin } from "./supabase";
@@ -62,3 +63,23 @@ export async function getWatchProgrammeArticle(episodeId: string | null) {
     .order("id");
   return data?.find(article => article.content && programmeArticleEpisodeId(article.content) === episodeId);
 }
+
+
+// Archive listings need only the public article path, not the article body.
+export const getArchiveProgrammeReadings = unstable_cache(async () => {
+  const { data } = await supabaseAdmin.from("articles")
+    .select("id,slug,content")
+    .eq("category", PROGRAMME_ARTICLE_CATEGORY)
+    .eq("status", "published")
+    .eq("published", true)
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .order("id")
+    .limit(100);
+  const readings = new Map<string, string>();
+  for (const article of data ?? []) {
+    const id = article.content ? programmeArticleEpisodeId(article.content) : null;
+    if (id && !readings.has(id)) readings.set(id, programmeArticlePath(article));
+  }
+  return Object.fromEntries(readings);
+}, ["archive-programme-readings"], { revalidate: 120 });

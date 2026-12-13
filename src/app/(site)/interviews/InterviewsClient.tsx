@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import SiteVideoCard from "@/components/ui/SiteVideoCard";
 import { FEATURED_PROGRAMMES, RAMADAN_ARCHIVE } from "./archive";
 
@@ -14,6 +15,7 @@ interface SiteVideo {
   thumbnail_url: string | null;
   published_at: string | null;
   playlist_id: string | null;
+  readingHref?: string;
 }
 
 interface Props {
@@ -189,7 +191,16 @@ export default function InterviewsClient({
             <div key={group.year ?? "all"}>
               {group.year && <h2 className="mb-4 border-b border-border pb-2 text-lg font-bold text-text">{group.year}</h2>}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {group.videos.map(v => <SiteVideoCard key={v.id} {...v} />)}
+                {group.videos.map(({ readingHref, ...video }) => (
+                  <div key={video.id}>
+                    <SiteVideoCard {...video} />
+                    {readingHref && (
+                      <Link href={readingHref} className="mt-1 inline-flex min-h-11 items-center px-3 text-sm font-semibold text-gold hover:underline">
+                        قراءة في الحلقة
+                      </Link>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           ))}
