@@ -422,7 +422,7 @@ interface FetchedPersonFiles {
   failed: PersonPhoto[];
 }
 
-// Returns only the people whose photo was actually downloaded successfully
+// Returns only the people whose photo was downloaded and prepared successfully
 // (`attached`), separate from the full requested list. Callers MUST build
 // their prompt from `attached`, not the original list — telling the model a
 // reference photo is attached when the fetch actually failed (e.g. a broken
@@ -440,10 +440,17 @@ async function fetchPersonFiles(people: PersonPhoto[]): Promise<FetchedPersonFil
         failed.push(p);
         continue;
       }
-      const buf = Buffer.from(await res.arrayBuffer());
-      const contentType = res.headers.get("content-type") ?? "image/png";
-      console.info(JSON.stringify({ event: "ai_image_reference_attached", contentType, bytes: buf.length }));
-      files.push(await toFile(buf, `person-${files.length}.png`, { type: contentType }));
+      const source = Buffer.from(await res.arrayBuffer());
+      const photo = sharp(source);
+      // Some older uploads are labelled JPEG regardless of the actual bytes.
+      const { format } = await photo.metadata();
+      const supported = format === "jpeg" || format === "png" || format === "webp";
+      const outputFormat = supported ? format : "png";
+      const bytes = supported ? source : await photo.autoOrient().png().toBuffer();
+      const contentType = `image/${outputFormat}`;
+      const extension = outputFormat === "jpeg" ? "jpg" : outputFormat;
+      files.push(await toFile(bytes, `person-${files.length}.${extension}`, { type: contentType }));
+      console.info(JSON.stringify({ event: "ai_image_reference_attached", contentType, bytes: bytes.length }));
       attached.push(p);
     } catch {
       console.warn(JSON.stringify({ event: "ai_image_reference_fetch_failed" }));
