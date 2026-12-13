@@ -46,6 +46,22 @@ describe("image model migration", () => {
     expect(await sharp(mocks.upload.mock.calls[0][1]).metadata()).toMatchObject({ width: 1080, height: 1080, format: "png" });
   });
 
+  it.each([generateNewsImage, generateFacebookImage])(
+    "%s converts an existing AVIF reference labelled as JPEG before sending it to OpenAI",
+    async (generateImage) => {
+      const avif = await sharp(png).resize(64, 36).avif().toBuffer();
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(avif), {
+        headers: { "content-type": "image/jpeg" },
+      })));
+      const result = await generateImage("تطوير التعليم", "", [{ name: "مدرسة", url: "https://example.com/reference.jpg" }]);
+      const [, reference] = mocks.edit.mock.calls[0][0].image as File[];
+      expect(reference).toMatchObject({ name: "person-0.png", type: "image/png" });
+      expect(await sharp(Buffer.from(await reference.arrayBuffer())).metadata())
+        .toMatchObject({ format: "png", width: 64, height: 36 });
+      expect(result.failedPeople).toEqual([]);
+    },
+  );
+
   it("generates only the writer background and composes the original portrait locally", async () => {
     const result = await generateWriterArticleImage("التعليم والمستقبل", "", "كاتب الاختبار", "https://example.com/portrait.png");
     const request = mocks.generate.mock.calls[0][0];
