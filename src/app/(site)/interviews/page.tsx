@@ -1,4 +1,5 @@
-import { deduplicatePlaylistEpisodes } from "@/lib/playlist-episodes";
+import { getArchiveProgrammeReadings } from "@/lib/watch-programme-article";
+import { deduplicatePlaylistEpisodes, episodeSourceId } from "@/lib/playlist-episodes";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase";
@@ -67,7 +68,7 @@ async function getData(
     // Selected programmes show their complete available archive.
     let plQuery = supabaseAdmin
       .from("site_videos")
-      .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id", { count: "exact" })
+      .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id, youtube_video_id", { count: "exact" })
       .eq("published", true);
     const programmeFilters = archivePlaylistFilters(playlistId, playlists);
     if (!programmeFilters.length) {
@@ -100,7 +101,7 @@ async function getData(
 
   let query = supabaseAdmin
     .from("site_videos")
-    .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id", { count: "exact" })
+    .select("id, title, description, video_url, thumbnail_url, published_at, playlist_id, youtube_video_id", { count: "exact" })
     .eq("published", true)
     .not("playlist_id", "is", null);
   for (const filter of filters) query = query.or(filter);
@@ -151,6 +152,13 @@ export default async function InterviewsPage({
     ? { playlists: [], playlistId: null, videos: [], totalCount: 0, totalPages: 1 }
     : await getData(requestedPlaylistId, page, q, dateFrom, dateTo);
 
+  const readings = videos.length ? await getArchiveProgrammeReadings() : {};
+  const episodes = videos.map(({ youtube_video_id, ...video }) => {
+    const urlId = episodeSourceId(video.video_url);
+    const id = youtube_video_id && urlId && youtube_video_id !== urlId ? null : youtube_video_id || urlId;
+    return { ...video, readingHref: id && Object.hasOwn(readings, id) ? readings[id] : undefined };
+  });
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" dir="rtl">
       <SectionHeader
@@ -171,7 +179,7 @@ export default async function InterviewsPage({
       ) : (
         <Suspense>
           <InterviewsClient
-            videos={videos}
+            videos={episodes}
             playlists={playlists}
             activePlaylistId={playlistId}
             totalCount={totalCount}
