@@ -49,6 +49,8 @@ const getVideo = cache(async (id: string) => {
   return canonical ? { video: canonical, redirected: true } : null;
 });
 
+const getProgrammeReading = cache(getWatchProgrammeArticle);
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const result = await getVideo(id);
@@ -60,7 +62,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const w = isShort ? 720 : 1280;
   const h = isShort ? 1280 : 720;
 
-  const metaDesc = videoDescription(video.description, video.title);
+  const article = await getProgrammeReading(video.youtube_video_id || episodeSourceId(video.video_url));
+  const metaDesc = videoDescription(article?.excerpt || video.description, video.title);
   const embedUrl = videoEmbedUrl(video.video_url);
 
   const thumbnail = videoThumbnailUrl(video.thumbnail_url);
@@ -109,12 +112,12 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   const { video, redirected } = result;
   if (redirected || isDashedUuid(id)) permanentRedirect(videoPath(video.id));
 
-  const article = await getWatchProgrammeArticle(video.youtube_video_id || episodeSourceId(video.video_url));
+  const article = await getProgrammeReading(video.youtube_video_id || episodeSourceId(video.video_url));
   const playlistName = video.playlists?.name;
   const url = `${VIDEO_SITE_URL}${videoPath(video.id)}`;
   const embedUrl = videoEmbedUrl(video.video_url);
   const thumbnail = videoThumbnailUrl(video.thumbnail_url);
-  const description = videoDescription(video.description, video.title);
+  const description = videoDescription(article?.excerpt || video.description, video.title);
   const isShort = video.video_type === "short";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -193,6 +196,14 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
         </p>
       )}
 
+      {article && (
+        <section className="mb-6 rounded-xl border border-border bg-bg-card p-4" aria-labelledby="watch-programme-article">
+          <h2 id="watch-programme-article" className="mb-2 text-sm font-semibold text-text-muted">قراءة في الحلقة</h2>
+          <Link href={programmeArticlePath(article)} className="font-bold text-gold underline underline-offset-4">{article.title}</Link>
+          {article.excerpt && <p className="mt-2 text-sm leading-loose text-text-body">{article.excerpt}</p>}
+        </section>
+      )}
+
       {video.description && (() => {
         const clean = cleanVideoDescription(video.description);
         return clean ? (
@@ -207,14 +218,6 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
       {video.hashtags && (
         <p className="text-sm mb-4" style={{ color: "var(--color-gold)" }}>{video.hashtags}</p>
-      )}
-
-      {article && (
-        <section className="mb-6 rounded-xl border border-border bg-bg-card p-4" aria-labelledby="watch-programme-article">
-          <h2 id="watch-programme-article" className="mb-2 text-sm font-semibold text-text-muted">قراءة في الحلقة</h2>
-          <Link href={programmeArticlePath(article)} className="font-bold text-gold underline underline-offset-4">{article.title}</Link>
-          {article.excerpt && <p className="mt-2 text-sm leading-loose text-text-body">{article.excerpt}</p>}
-        </section>
       )}
 
       <ShareButtons title={video.title} url={url} />

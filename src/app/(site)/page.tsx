@@ -13,6 +13,7 @@ import NewsTicker from "@/components/sections/NewsTicker";
 import LiveBanner from "@/components/sections/LiveBanner";
 import PlaylistsSection from "@/components/sections/PlaylistsSection";
 import { fetchActiveLiveStream } from "@/lib/youtube";
+import { articlePath } from "@/lib/reports";
 import { videoPath } from "@/lib/public-urls";
 import { SHORTS_PLAYLIST_IDS } from "@/lib/shorts-playlists";
 import { BookOpen, FileText, Play } from "lucide-react";
@@ -35,7 +36,7 @@ async function getLatestNews() {
     .lte("published_at", new Date().toISOString())
     .order("published_at", { ascending: false })
     .limit(6);
-  return data ?? [];
+  return (data ?? []).map(({ news_citations: _citations, ...article }) => article);
 }
 
 async function getLatestEpisode() {
@@ -87,7 +88,7 @@ function formatCount(n: number): string {
 
 const getCachedLatestNews = unstable_cache(getLatestNews, ["home-latest-news"], { revalidate: 120 });
 const getCachedLatestEpisode = unstable_cache(getLatestEpisode, ["home-latest-episode"], { revalidate: 120, tags: ["public-programmes"] });
-const getCachedEditorial = unstable_cache(getHomeEditorialSections, ["home-editorial"], { revalidate: 60 });
+const getCachedEditorial = unstable_cache(getHomeEditorialSections, ["home-editorial-with-episodes"], { revalidate: 60 });
 const getCachedCounts = unstable_cache(async () => Promise.all([
   getArticlesCount(), getInterviewsCount(), getPlaylistsCount(),
 ]), ["home-public-counts"], { revalidate: 120, tags: ["public-programmes"] });
@@ -232,22 +233,15 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Latest news sidebar */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between mb-1">
-              <h3 className="text-sm font-bold"><SectionTitleLink title="آخر الأخبار" href="/news" /></h3>
-              <Link href="/news" className="text-xs text-text-muted">عرض الكل ←</Link>
-            </div>
-            {news.length > 0 ? (
-              news.slice(0, 4).map((article: any) => (
-                <NewsCard key={article.id} article={article} />
-              ))
-            ) : (
-              <div className="rounded-xl p-4 text-center text-sm bg-bg-card border border-border text-text-muted">
-                لا توجد أخبار منشورة بعد
-              </div>
-            )}
-          </div>
+          <section className="rounded-2xl border border-border bg-bg-card p-5" aria-labelledby="home-original-reporting">
+            <h2 id="home-original-reporting" className="mb-3 text-lg font-black text-text">تقارير وقراءات</h2>
+            {editorialSections.slice(0, 2).flatMap(section => section.articles.slice(0, 2)).map(article => (
+              <Link key={article.id} href={articlePath(article)} className="block border-b border-border py-3 last:border-0 hover:text-gold">
+                <span className="block text-xs font-semibold text-gold">{article.category}</span>
+                <span className="block text-sm font-bold leading-relaxed">{article.title}</span>
+              </Link>
+            ))}
+          </section>
         </div>
       </section>
 
@@ -264,7 +258,17 @@ export default async function HomePage() {
           </div>
           {section.articles.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {section.articles.map(article => <ArticleCard key={article.id} article={article} />)}
+              {section.articles.map(article => (
+                <div key={article.id}>
+                  <ArticleCard article={article} />
+                  {article.episodeHref && (
+                    <Link href={article.episodeHref} className="mt-2 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-gold hover:underline">
+                      <Play className="size-4" aria-hidden="true" />
+                      شاهد الحلقة الكاملة
+                    </Link>
+                  )}
+                </div>
+              ))}
             </div>
           ) : (
             <div className="rounded-xl p-8 text-center bg-bg-card border border-border">
@@ -273,6 +277,15 @@ export default async function HomePage() {
           )}
         </section>
       ))}
+
+      {news.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <SectionHeader title="آخر الأخبار" linkHref="/news" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {news.slice(0, 4).map(article => <NewsCard key={article.id} article={article} />)}
+          </div>
+        </section>
+      )}
 
       <PlaylistsSection playlists={playlistsWithVideos} />
 
