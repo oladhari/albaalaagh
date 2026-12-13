@@ -9,7 +9,7 @@ export function episodeSourceId(videoUrl: string): string | null {
   try {
     const u = new URL(videoUrl);
     if (["youtube.com", "www.youtube.com"].includes(u.hostname)) {
-      const id = u.searchParams.get("v");
+      const id = u.pathname.match(/^\/live\/([\w-]{11})$/)?.[1] ?? (u.pathname === "/watch" ? u.searchParams.get("v") : null);
       return id && /^[\w-]{11}$/.test(id) ? id : null;
     }
     if (u.hostname === "youtu.be" && /^\/[\w-]{11}$/.test(u.pathname)) return u.pathname.slice(1);

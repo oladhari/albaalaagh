@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { PROGRAMME_ARTICLE_CATEGORY, programmeArticlePath } from "@/lib/programme-articles";
 import { expandCompactUuid, isDashedUuid } from "@/lib/public-urls";
+import { getPublicProgrammeEpisodeLinks, programmeArticleEpisodeId } from "@/lib/watch-programme-article";
 import ReportBody from "@/components/reports/ReportBody";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +46,10 @@ export default async function ProgrammeArticlePage({ params, searchParams }: Pro
     if (preview) redirect(`${canonicalPath}?preview=1`);
     permanentRedirect(canonicalPath);
   }
+  const sourceId = programmeArticleEpisodeId(report.content);
+  const episodes = preview ? undefined : await getPublicProgrammeEpisodeLinks([sourceId]);
+  const episodeHref = sourceId ? episodes?.get(sourceId) : undefined;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: report.title, description: report.excerpt, image: report.cover_image, datePublished: report.published_at, author: { "@type": "Organization", name: "قناة البلاغ الرقمية" }, publisher: { "@type": "Organization", name: "قناة البلاغ الرقمية" }, mainEntityOfPage: `https://www.albaalaagh.com${canonicalPath}` };
-  return <>{!preview && <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}<ReportBody report={report} preview={preview} /></>;
+  return <>{!preview && <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}<ReportBody report={report} preview={preview} episodeHref={episodeHref} /></>;
 }

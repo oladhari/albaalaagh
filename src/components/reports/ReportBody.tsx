@@ -8,7 +8,7 @@ export interface ReportRecord {
   id: string; slug: string; title: string; excerpt: string; content: string;
   cover_image?: string | null; category: string; published_at?: string | null;
 }
-export default function ReportBody({ report, preview = false }: { report: ReportRecord; preview?: boolean }) {
+export default function ReportBody({ report, preview = false, episodeHref }: { report: ReportRecord; preview?: boolean; episodeHref?: string }) {
   const programme = isProgrammeArticle(report.category);
   const section = programme ? "/from-programmes" : "/reports";
   const sectionTitle = programme ? "من برامجنا" : "تقارير";
@@ -20,6 +20,7 @@ export default function ReportBody({ report, preview = false }: { report: Report
       <h1 className="text-3xl sm:text-4xl font-black leading-snug text-text mb-5">{report.title}</h1>
       <p className="text-lg leading-loose text-text-muted mb-6">{report.excerpt}</p>
       <div className="flex flex-wrap gap-4 text-sm border-y border-border py-4 mb-7"><strong className="text-gold">إعداد: قناة البلاغ الرقمية</strong>{report.published_at && <time dateTime={report.published_at}>{programme ? "نشر المقال: " : ""}{new Date(report.published_at).toLocaleDateString("ar-TN-u-nu-latn")}</time>}</div>
+      {episodeHref && <p className="mb-5"><Link href={episodeHref} className="font-bold text-gold underline underline-offset-4">شاهد الحلقة الكاملة على البلاغ</Link></p>}
       {!preview && <ShareButtons title={report.title} url={`https://www.albaalaagh.com${articlePath(report)}`} />}
       {report.cover_image && <figure className="mb-9"><img src={report.cover_image} alt={report.title} className="w-full rounded-xl" width={1280} height={720} fetchPriority="high" /></figure>}
       <div className="article-prose report-prose text-text-body" dangerouslySetInnerHTML={{ __html: formatReportContent(report.content) }} />
