@@ -23,6 +23,7 @@ if(Date.now()<Date.parse(schedule.not_before))throw Error('Buffer submission def
 const lock=join(root,'buffer-worker.lock'),fd=openSync(lock,'wx',0o600);
 const globalLedger=process.env.BUFFER_REELS_LEDGER_PATH||'/mnt/linuxdata/albaalaagh-buffer-tiktok/ledger.json';
 const cooldownPath=join(dirname(globalLedger),'cooldown.json');
+const apiCooldownPath=join(dirname(globalLedger),'api-cooldown.json');
 function noteCooldown(service,post){
  const message=post.error?.message||'';const hours=message.match(/wait (\d+) hours/i);
  if(service!=='tiktok'||!hours)return {};
@@ -35,11 +36,20 @@ const fetcher=async(...args)=>{
   console.log('Pausing Buffer requests until the 15-minute allowance renews');
   await delay(shortReset-Date.now()+1000);
  }
- const r=await fetch(...args);const h=r.headers.get('ratelimit')||'';
- const daily=h.match(/"[^"]+-in-1day";\s*r=(\d+)/);if(daily)remaining=Number(daily[1]);
- const short=h.match(/"[^"]+-in-15min";\s*r=(\d+);\s*t=(\d+)/);
- if(short){shortRemaining=Number(short[1]);shortReset=Date.now()+Number(short[2])*1000;}
- return r;
+ const response=await fetch(...args);
+ const header=response.headers.get('ratelimit')||'';
+ const quotas=[];
+ for(const [,policy,requests,seconds] of header.matchAll(/"([^"]+)";\s*r=(\d+)(?:;\s*t=(\d+))?/g)){
+  if(policy==='15m'||policy.endsWith('-in-15min')){
+   shortRemaining=Number(requests);
+   if(seconds!==undefined)shortReset=Date.now()+Number(seconds)*1000;
+  }
+  if(policy==='24h'||policy==='30d'||/-in-(?:1day|30days?)$/.test(policy)){
+   quotas.push(Number(requests));
+  }
+ }
+ if(quotas.length)remaining=Math.min(...quotas);
+ return response;
 };
 const client=new BufferClient(process.env.BUFFER_TIKTOK_API,fetcher);
 const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -47,6 +57,10 @@ const save=(path,obj)=>{writeFileSync(path+'.tmp',JSON.stringify(obj,null,2));re
 const report={started_at:new Date().toISOString(),state:'preflight',clips:[]};
 const reportPath=join(root,'buffer-worker-result.json');
 try{
+ if(existsSync(apiCooldownPath)){
+  const cooldown=JSON.parse(readFileSync(apiCooldownPath,'utf8'));
+  if(Date.now()<Date.parse(cooldown.not_before))throw Error('Buffer API cooldown; no requests before '+cooldown.not_before);
+ }
  if(services.includes('tiktok')&&existsSync(cooldownPath)){const c=JSON.parse(readFileSync(cooldownPath,'utf8'));if(Date.now()<Date.parse(c.not_before))throw Error('TikTok upstream cooldown; no submissions before '+c.not_before);}
  if(services.includes('tiktok'))for(const entry of Object.values(readLedger(globalLedger).items)){
   const message=entry.post?.error?.message||'';const hours=message.match(/wait (\d+) hours/i);
