@@ -7,6 +7,7 @@ import type { NewsArticle, NewsCitation } from "@/types";
 import type { NewsImportMatch } from "@/lib/news-import-review";
 import CoverUpload from "@/components/admin/CoverUpload";
 import PersonPhotoPicker, { type PersonPhoto } from "@/components/admin/PersonPhotoPicker";
+import BufferShareButton from "@/components/admin/BufferShareButton";
 
 type Filter = "important" | "pending" | "approved" | "rejected" | "priority";
 type Tone   = "accountability" | "neutral" | "positive";
@@ -816,6 +817,9 @@ export default function AdminNewsPage() {
                 </div>
 
                 <div className="flex flex-col gap-2 shrink-0 justify-center">
+                  {news.status === "approved" && news.source === "البلاغ" && (
+                    <BufferShareButton id={news.id} kind="news" />
+                  )}
                   {filter !== "approved" && !(news.status === "pending" && news.source === "البلاغ") && (
                     <button
                       onClick={() => update(news.id, "approved")}
