@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import PublishButton from "./PublishButton";
 import DeleteArticleButton from "./DeleteArticleButton";
 import UnpublishButton from "./UnpublishButton";
+import BufferShareButton from "@/components/admin/BufferShareButton";
 
 async function getArticles(status: string) {
   const { data } = await supabaseAdmin
@@ -100,7 +101,7 @@ export default async function AdminArticlesPage({
                 </div>
               </div>
 
-              <div className="flex gap-2 shrink-0">
+              <div className="flex flex-wrap items-start gap-2">
                 {(tab === "pending" || tab === "draft") && (
                   <PublishButton articleId={article.id} />
                 )}
@@ -113,6 +114,7 @@ export default async function AdminArticlesPage({
                 </Link>
                 {article.status === "published" && (
                   <>
+                    <BufferShareButton id={article.id} kind="article" />
                     <Link
                       href={articlePath(article)}
                       target="_blank"
