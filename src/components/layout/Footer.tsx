@@ -80,7 +80,7 @@ export default function Footer() {
 
           {/* Nav links */}
           <div>
-            <h3 className="text-sm font-bold mb-4 text-gold">
+            <h3 className="text-sm font-bold mb-4 section-gold-ink">
               روابط سريعة
             </h3>
             <ul className="space-y-2">
@@ -114,7 +114,7 @@ export default function Footer() {
 
           {/* Newsletter */}
           <div>
-            <h3 className="text-sm font-bold mb-2" style={{ color: "var(--color-gold)" }}>
+            <h3 className="text-sm font-bold mb-2 section-gold-ink">
               النشرة البريدية
             </h3>
             <p className="text-xs mb-3" style={{ color: "var(--color-text-muted)" }}>
@@ -125,7 +125,7 @@ export default function Footer() {
 
           {/* Social */}
           <div>
-            <h3 className="text-sm font-bold mb-4 text-gold">
+            <h3 className="text-sm font-bold mb-4 section-gold-ink">
               تابعنا
             </h3>
             <div className="flex flex-wrap gap-3">

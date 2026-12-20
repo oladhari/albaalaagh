@@ -20,7 +20,7 @@ export default function SupportSuccessPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h1 className="text-3xl font-black mb-3" style={{ color: "var(--color-gold-light)" }}>
+        <h1 className="text-3xl font-black mb-3 section-heading-text">
           شكراً لدعمك!
         </h1>
         <p className="text-base leading-loose mb-2" style={{ color: "var(--color-text-muted)" }}>

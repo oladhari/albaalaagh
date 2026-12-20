@@ -46,15 +46,7 @@ export default function ContactPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div className="text-center mb-12">
-        <h1
-          className="text-4xl font-black mb-3"
-          style={{
-            background: "linear-gradient(135deg, #E8D5A3, #C9A844)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
+        <h1 className="text-4xl font-black mb-3 section-heading-text">
           تواصل معنا
         </h1>
         <p className="text-text-muted">نسعد بتواصلكم واستفساراتكم وطلبات الضيافة</p>
@@ -73,7 +65,7 @@ export default function ContactPage() {
               >
                 ✓
               </div>
-              <h3 className="text-xl font-bold mb-2 text-gold">
+              <h3 className="text-xl font-bold mb-2 section-heading-text">
                 تم إرسال رسالتك
               </h3>
               <p className="text-sm text-text-muted">
@@ -200,7 +192,7 @@ export default function ContactPage() {
         {/* Info */}
         <div className="space-y-5">
           <div className="p-5 rounded-xl bg-bg-card border border-border">
-            <h3 className="font-bold text-sm mb-3 text-gold">
+            <h3 className="font-bold text-sm mb-3 section-gold-ink">
               للتواصل المباشر
             </h3>
             <p className="text-sm leading-relaxed text-text-muted">
@@ -209,7 +201,7 @@ export default function ContactPage() {
           </div>
 
           <div className="p-5 rounded-xl bg-bg-card border border-border">
-            <h3 className="font-bold text-sm mb-4 text-gold">
+            <h3 className="font-bold text-sm mb-4 section-gold-ink">
               تابعنا
             </h3>
             <div className="space-y-2">
@@ -231,7 +223,9 @@ export default function ContactPage() {
                 >
                   <span className="w-2 h-2 rounded-full shrink-0 bg-gold" />
                   {s.name}
-                  <span className="mr-auto text-xs opacity-60">{s.url.replace("https://", "")}</span>
+                  <span dir="ltr" className="mr-auto min-w-0 text-left text-xs opacity-60 [overflow-wrap:anywhere]">
+                    {s.url.replace("https://", "")}
+                  </span>
                 </a>
               ))}
             </div>

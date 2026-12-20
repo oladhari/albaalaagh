@@ -6,8 +6,9 @@ import Script from "next/script";
 import { headers } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase";
 import ArticleCard from "@/components/ui/ArticleCard";
+import BrandWordmark from "@/components/ui/BrandWordmark";
 import NewsCard from "@/components/ui/NewsCard";
-import SectionHeader, { SectionTitleLink } from "@/components/ui/SectionHeader";
+import SectionHeader from "@/components/ui/SectionHeader";
 import SocialBar from "@/components/sections/SocialBar";
 import NewsTicker from "@/components/sections/NewsTicker";
 import LiveBanner from "@/components/sections/LiveBanner";
@@ -148,11 +149,9 @@ export default async function HomePage() {
 
               {/* Logo + tagline */}
               <div className="relative">
-                <h1
-                  className="logo-3d text-4xl sm:text-5xl lg:text-6xl font-black mb-4 sm:mb-5"
-                  style={{ paddingBottom: "0.15em", lineHeight: "1.2" }}
-                >
-                  البلاغ
+                <h1 className="mb-4 sm:mb-5">
+                  <span className="sr-only">البلاغ</span>
+                  <BrandWordmark alt="" className="h-[4.25rem] sm:h-24" />
                 </h1>
                 <p className="text-sm sm:text-base leading-relaxed mb-5 sm:mb-6 text-text-muted" style={{ maxWidth: "480px" }}>
                   منبر إعلامي تونسي مستقل يؤمن بحرية الكلمة — نُجري حوارات معمقة مع شخصيات سياسية وفكرية بارزة، ونواكب الحدث التونسي والعربي والدولي.
@@ -161,7 +160,7 @@ export default async function HomePage() {
                 <div className="mb-5 flex flex-wrap items-start gap-3 sm:items-center">
                   <Link
                     href="/interviews"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-black text-[#111008] hover:opacity-90"
+                    className="home-gold-action inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-black hover:brightness-105"
                   >
                     <Play className="size-4" aria-hidden="true" />
                     البرامج والحلقات
@@ -175,7 +174,7 @@ export default async function HomePage() {
                         <img src={latestEpisode.thumbnail_url} alt="" width={88} height={50} className="aspect-video w-16 shrink-0 rounded-md object-cover sm:w-[88px]" />
                       )}
                       <span className="min-w-0">
-                        <span className="block text-xs font-bold text-gold">أحدث حلقة</span>
+                        <span className="block text-xs font-bold section-gold-ink">أحدث حلقة</span>
                         <span className="block max-w-80 text-sm font-semibold leading-snug text-text group-hover:text-gold">{latestEpisode.title}</span>
                       </span>
                     </Link>
@@ -207,8 +206,7 @@ export default async function HomePage() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all hover:opacity-80 text-gold"
-                      style={{ background: "rgba(201, 168, 68, 0.12)", border: "1px solid rgba(201, 168, 68, 0.3)" }}
+                      className="home-gold-chip section-gold-ink flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold"
                     >
                       {item.icon}
                       {item.label}
@@ -225,7 +223,7 @@ export default async function HomePage() {
                   { label: "مقال",    value: articlesCount   > 0 ? articlesCount + "+"                  : "قريباً" },
                 ].map((stat) => (
                   <div key={stat.label}>
-                    <p className="text-xl sm:text-2xl font-black text-gold" >{stat.value}</p>
+                    <p className="text-xl sm:text-2xl font-black section-gold-ink">{stat.value}</p>
                     <p className="text-xs text-text-muted" >{stat.label}</p>
                   </div>
                 ))}
@@ -234,10 +232,10 @@ export default async function HomePage() {
           </div>
 
           <section className="rounded-2xl border border-border bg-bg-card p-5" aria-labelledby="home-original-reporting">
-            <h2 id="home-original-reporting" className="mb-3 text-lg font-black text-text">تقارير وقراءات</h2>
+            <h2 id="home-original-reporting" className="section-heading-text mb-3 text-xl font-black">تقارير وقراءات</h2>
             {editorialSections.slice(0, 2).flatMap(section => section.articles.slice(0, 2)).map(article => (
               <Link key={article.id} href={articlePath(article)} className="block border-b border-border py-3 last:border-0 hover:text-gold">
-                <span className="block text-xs font-semibold text-gold">{article.category}</span>
+                <span className="block text-xs font-semibold section-gold-ink">{article.category}</span>
                 <span className="block text-sm font-bold leading-relaxed">{article.title}</span>
               </Link>
             ))}
@@ -292,8 +290,10 @@ export default async function HomePage() {
       {/* ── About banner ── */}
       <section className="py-12 bg-bg-card border-t border-border border-b border-border">
         <div className="max-w-3xl mx-auto px-4 text-center">
-          <h2 className="text-3xl font-black mb-4">
-            <SectionTitleLink title="البلاغ" href="/about" />
+          <h2 className="mb-4">
+            <Link href="/about" className="section-heading-link">
+              <BrandWordmark className="h-14" />
+            </Link>
           </h2>
           <p className="text-base leading-loose mb-6 text-text-muted">
             منبر إعلامي تونسي مستقل يؤمن بحرية الكلمة وقيم الإسلام الوسطي. نُجري حوارات معمقة مع شخصيات سياسية وفكرية متنوعة، ساعين إلى تقديم محتوى راقٍ يخدم المواطن التونسي والعربي.

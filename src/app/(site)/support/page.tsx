@@ -57,22 +57,14 @@ export default function SupportPage() {
   return (
     <main className="min-h-screen" style={{ background: "#111008" }} dir="rtl">
       {/* Hero */}
-      <section className="max-w-4xl mx-auto px-4 pt-16 pb-10 text-center">
-        <h1
-          className="text-4xl sm:text-5xl font-black mb-4"
-          style={{
-            background: "linear-gradient(135deg, #E8D5A3, #C9A844)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
+      <section className="max-w-4xl mx-auto px-4 pt-16 pb-10 text-center text-[#B8B5AE]">
+        <h1 className="text-4xl sm:text-5xl font-black mb-4 section-heading-text section-heading-on-dark">
           ادعم البلاغ
         </h1>
-        <p className="text-lg leading-loose mb-2" style={{ color: "var(--color-text-muted)" }}>
+        <p className="text-lg leading-loose mb-2">
           نحن منبر إعلامي تونسي مستقل — لا ممول سياسي، لا إعلانات.
         </p>
-        <p className="text-base" style={{ color: "var(--color-text-muted)" }}>
+        <p className="text-base">
           استمرارنا يعتمد فقط على دعمكم.
         </p>
       </section>
@@ -82,7 +74,7 @@ export default function SupportPage() {
         className="max-w-2xl mx-auto mx-4 sm:mx-auto px-4 mb-12 rounded-2xl p-6"
         style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}
       >
-        <h2 className="text-base font-bold mb-4" style={{ color: "var(--color-gold)" }}>
+        <h2 className="text-base font-bold mb-4 section-gold-ink">
           تكاليفنا الشهرية — بشفافية كاملة
         </h2>
         <div className="space-y-2">
@@ -126,7 +118,7 @@ export default function SupportPage() {
 
       {/* Monthly plans */}
       <section className="max-w-4xl mx-auto px-4 mb-12">
-        <h2 className="text-center text-xl font-bold mb-6" style={{ color: "var(--color-gold-light)" }}>
+        <h2 className="text-center text-xl font-bold mb-6 section-heading-text section-heading-on-dark">
           اشتراك شهري
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -191,7 +183,7 @@ export default function SupportPage() {
           className="rounded-2xl p-6"
           style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}
         >
-          <h2 className="text-xl font-bold mb-2" style={{ color: "var(--color-gold-light)" }}>تبرع لمرة واحدة</h2>
+          <h2 className="text-xl font-bold mb-2 section-heading-text">تبرع لمرة واحدة</h2>
           <p className="text-sm mb-5" style={{ color: "var(--color-text-muted)" }}>بدون التزام شهري — مبلغ من اختيارك</p>
           <div className="mb-4">
             <label className="text-sm mb-2 block" style={{ color: "var(--color-text-muted)" }}>اختر المبلغ</label>
@@ -202,7 +194,7 @@ export default function SupportPage() {
               style={{
                 background: "#111008",
                 border: "1px solid var(--color-border)",
-                color: "var(--color-gold-light)",
+                color: "#E8D5A3",
               }}
             >
               {ONE_TIME_AMOUNTS.map((a) => (
@@ -227,7 +219,7 @@ export default function SupportPage() {
       </section>
 
       {/* Footer note */}
-      <p className="text-center text-xs pb-12" style={{ color: "var(--color-text-muted)" }}>
+      <p className="text-center text-xs pb-12 text-[#B8B5AE]">
         المدفوعات مؤمّنة عبر Stripe · يمكنك إلغاء الاشتراك في أي وقت
       </p>
     </main>

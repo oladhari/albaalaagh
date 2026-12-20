@@ -107,22 +107,22 @@ export default function InterviewsClient({
           className="flex-1 min-w-[200px] px-4 py-2 rounded-full text-sm outline-none"
           style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
         />
-        <div className="flex items-center gap-2" dir="ltr">
+        <div className="flex w-full items-center gap-2 sm:w-auto" dir="ltr">
           <input
             type="date"
             aria-label="من تاريخ"
             value={dateFrom ?? ""}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="px-3 py-2 rounded-full text-sm outline-none"
+            className="min-w-0 flex-1 rounded-full px-2 py-2 text-sm outline-none sm:flex-none sm:px-3"
             style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
           />
-          <span className="text-sm" style={{ color: "var(--color-text-muted)" }}>→</span>
+          <span aria-hidden="true" className="shrink-0 text-sm" style={{ color: "var(--color-text-muted)" }}>→</span>
           <input
             type="date"
             aria-label="إلى تاريخ"
             value={dateTo ?? ""}
             onChange={(e) => setDateTo(e.target.value)}
-            className="px-3 py-2 rounded-full text-sm outline-none"
+            className="min-w-0 flex-1 rounded-full px-2 py-2 text-sm outline-none sm:flex-none sm:px-3"
             style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
           />
         </div>
@@ -189,7 +189,7 @@ export default function InterviewsClient({
           style={{ opacity: isPending ? 0.4 : 1, pointerEvents: isPending ? "none" : "auto" }}>
           {videoGroups.map(group => (
             <div key={group.year ?? "all"}>
-              {group.year && <h2 className="mb-4 border-b border-border pb-2 text-lg font-bold text-text">{group.year}</h2>}
+              {group.year && <h2 className="mb-4 border-b border-border pb-2 text-lg font-bold section-gold-ink">{group.year}</h2>}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {group.videos.map(({ readingHref, ...video }) => (
                   <div key={video.id}>

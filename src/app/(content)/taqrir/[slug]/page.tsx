@@ -181,7 +181,7 @@ export default async function TaqrirPage({ params }: { params: Promise<{ slug: s
 
           aria-labelledby="report-sources"
         >
-          <h2 id="report-sources" className="text-base font-bold mb-3 text-gold" >
+          <h2 id="report-sources" className="text-base font-bold mb-3 section-gold-ink">
             المصادر
           </h2>
           <ul className="space-y-2">

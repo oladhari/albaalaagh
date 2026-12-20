@@ -37,6 +37,14 @@
   --foreground: var(--site-text);
 }
 
+:root,
+.section-heading-on-dark {
+  --section-gold-ink: #efcb76;
+  --section-gold-light: #ffe6a4;
+  --section-gold-mid: #edbd54;
+  --section-gold-shade: #ca9431;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
   --site-gold: #80600F;
@@ -53,20 +61,15 @@
   --site-danger: #B4232C;
   --site-header: rgba(250,249,246,.94);
   --site-footer: #F0EEE8;
+  --section-gold-ink: #805a1d;
+  --section-gold-light: #b9872b;
+  --section-gold-mid: #ad7924;
+  --section-gold-shade: #8a5d17;
 }
 
 .theme-show-dark { display: none; }
 [data-theme="light"] .theme-show-dark { display: block; }
 [data-theme="light"] .theme-show-light { display: none; }
-[data-theme="light"] .logo-3d,
-[data-theme="light"] .text-gold-gradient {
-  background: none;
-  color: var(--color-gold);
-  -webkit-text-fill-color: currentColor;
-  filter: none;
-}
-
-
 * {
   box-sizing: border-box;
 }
@@ -86,36 +89,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Gold gradient text utility */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #E8D5A3 0%, #C9A844 50%, #9A7B28 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* 3D logo text — stacked drop-shadows simulate depth on gradient text */
-.logo-3d {
-  background: linear-gradient(
-    160deg,
-    #FFFDF0 0%,
-    #F5EAB8 15%,
-    #EDD98A 30%,
-    #D4B448 50%,
-    #C9A844 68%,
-    #B09030 85%,
-    #907828 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter:
-    drop-shadow(0 1px 0 #8A6E1C)
-    drop-shadow(0 2px 0 #785E16)
-    drop-shadow(0 3px 0 #5A4818)
-    drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
-}
-
 /* Gold border glow */
 .gold-glow {
   box-shadow: 0 0 20px rgba(201, 168, 68, 0.15);
@@ -124,7 +97,7 @@ body {
 /* Separator with gold gradient */
 .gold-separator {
   height: 2px;
-  background: linear-gradient(90deg, transparent, #C9A844, transparent);
+  background: linear-gradient(90deg, transparent, var(--section-gold-mid), transparent);
   border: none;
 }
 
@@ -183,13 +156,13 @@ body {
 .article-prose h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--color-gold);
+  color: var(--section-gold-ink);
   margin: 2rem 0 1rem;
 }
 .article-prose h3 {
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--color-gold-light);
+  color: var(--section-gold-ink);
   margin: 1.5rem 0 0.75rem;
 }
 .article-prose blockquote {
@@ -247,13 +220,42 @@ body {
   gap: .4em;
   max-width: 100%;
   border-radius: .25rem;
-  color: var(--color-gold);
+  color: var(--section-gold-ink);
   text-decoration: none;
+}
+.section-gold-ink,
+.section-view-all {
+  color: var(--section-gold-ink);
 }
 .section-heading-text {
   min-width: 0;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 24%));
-  transition: filter 180ms ease;
+  /* Keep Cairo's ink inside the gradient's paint box, including the Arabic descenders. */
+  line-height: 1.3;
+  padding-block: .05em .24em;
+  color: var(--section-gold-ink);
+}
+@supports (background-clip: text) {
+  .section-heading-text {
+    background-image: linear-gradient(180deg, var(--section-gold-light), var(--section-gold-mid) 50%, var(--section-gold-shade));
+    background-clip: text;
+    color: transparent;
+  }
+}
+.section-heading-rule {
+  background: linear-gradient(to left, var(--section-gold-mid), transparent);
+}
+.home-gold-action {
+  color: #2c1d09;
+  background: linear-gradient(165deg, #f3d07a, #dba943 60%, #bf8c35);
+}
+.home-gold-chip {
+  background-color: rgb(211 164 65 / 10%);
+  border: 1px solid rgb(194 143 52 / 38%);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.home-gold-chip:hover {
+  background-color: rgb(211 164 65 / 18%);
+  border-color: var(--section-gold-mid);
 }
 .section-heading-arrow {
   flex-shrink: 0;
@@ -264,10 +266,9 @@ body {
 .section-heading-link:hover .section-heading-text,
 .section-heading-link:focus-visible .section-heading-text {
   text-decoration: underline;
-  text-decoration-color: var(--color-gold);
+  text-decoration-color: var(--section-gold-ink);
   text-decoration-thickness: 2px;
   text-underline-offset: .25em;
-  filter: drop-shadow(0 2px 3px rgb(201 168 68 / 28%));
 }
 .section-heading-link:hover .section-heading-arrow,
 .section-heading-link:focus-visible .section-heading-arrow {
@@ -275,8 +276,10 @@ body {
   transform: translateX(-3px);
 }
 .section-heading-link:focus-visible,
-.section-view-all:focus-visible {
-  outline: 2px solid var(--color-gold);
+.section-view-all:focus-visible,
+.home-gold-action:focus-visible,
+.home-gold-chip:focus-visible {
+  outline: 2px solid var(--section-gold-ink);
   outline-offset: 5px;
 }
 .section-view-all {
@@ -284,13 +287,13 @@ body {
 }
 .section-view-all:hover {
   background: rgb(201 168 68 / 8%);
-  border-color: var(--color-gold);
+  border-color: var(--section-gold-mid);
 }
-[data-theme="light"] .section-heading-text {
-  filter: drop-shadow(0 1px 1px rgb(98 73 14 / 10%));
+@media (forced-colors: active) {
+  .section-heading-text { background: none; color: CanvasText; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .section-heading-text, .section-heading-arrow, .section-view-all { transition: none; }
+  .section-heading-arrow, .section-view-all, .home-gold-chip { transition: none; }
   .section-heading-link:hover .section-heading-arrow,
   .section-heading-link:focus-visible .section-heading-arrow { transform: none; }
 }

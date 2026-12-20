@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <h1 className="text-3xl font-black mb-2 text-text">
+      <h1 className="text-3xl font-black mb-2 section-heading-text">
         سياسة الخصوصية
       </h1>
       <p className="text-sm mb-10 text-text-muted" >
@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
       <div className="reading-paragraphs space-y-10 text-sm leading-loose text-text-body">
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">1. مقدمة</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">1. مقدمة</h2>
           <p>
             يلتزم موقع <strong style={{ color: "var(--color-text)" }}>البلاغ</strong> (
             <span className="text-text-muted">albaalaagh.com</span>) بحماية خصوصية زواره.
@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">2. المعلومات التي نجمعها</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">2. المعلومات التي نجمعها</h2>
           <ul className="list-disc list-inside space-y-2 pr-2">
             <li>
               <strong className="text-text">بيانات الاستخدام تلقائياً:</strong> عند زيارتك للموقع
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">3. الإعلانات — Google AdSense</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">3. الإعلانات — Google AdSense</h2>
           <p className="mb-3">
             عند عرض الإعلانات عبر <strong style={{ color: "var(--color-text)" }}>Google AdSense</strong>،
             قد تضع Google وشركاؤها الإعلانيون من الأطراف الثالثة ملفات ارتباط على متصفحك
@@ -94,7 +94,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">4. تحليلات الموقع</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">4. تحليلات الموقع</h2>
           <p>
             نستخدم Google Analytics، بعد موافقتك على ملفات الارتباط الاختيارية، لفهم كيفية
             تفاعل الزوار مع المحتوى وتحسين تجربة المستخدم. يمكنك رفض هذه الملفات ومتابعة
@@ -103,7 +103,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">5. مشاركة البيانات</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">5. مشاركة البيانات</h2>
           <p>
             لا نبيع بياناتك الشخصية ولا نؤجّرها لأي طرف ثالث. توضّح الأقسام أعلاه كيفية
             استخدام خدمات الإعلان والتحليلات للبيانات. وقد نُفصح عن معلومات في الحالات التالية:
@@ -116,7 +116,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">6. روابط المواقع الخارجية</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">6. روابط المواقع الخارجية</h2>
           <p>
             قد يحتوي الموقع على روابط لمواقع خارجية. لسنا مسؤولين عن سياسات الخصوصية
             الخاصة بتلك المواقع، وننصحك بمراجعتها بشكل مستقل.
@@ -124,7 +124,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">7. أمن البيانات</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">7. أمن البيانات</h2>
           <p>
             نتخذ تدابير تقنية وتنظيمية معقولة لحماية البيانات من الوصول غير المصرح به
             أو الإفصاح أو التعديل. غير أن لا نظام إلكتروني يُضمن أمانه الكامل.
@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">8. حقوقك</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">8. حقوقك</h2>
           <p>يحق لك في أي وقت:</p>
           <ul className="list-disc list-inside space-y-2 pr-2 mt-2">
             <li>طلب الاطلاع على البيانات التي نحتفظ بها عنك.</li>
@@ -149,7 +149,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">9. خصوصية الأطفال</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">9. خصوصية الأطفال</h2>
           <p>
             لا يستهدف موقع البلاغ الأطفال دون سن 13 عاماً، ولا نجمع بيانات شخصية
             متعلقة بهم بشكل متعمد.
@@ -157,7 +157,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold">10. التعديلات على هذه السياسة</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">10. التعديلات على هذه السياسة</h2>
           <p>
             نحتفظ بالحق في تعديل هذه السياسة في أي وقت. سيُشار إلى تاريخ آخر تحديث
             في أعلى الصفحة. استمرار استخدامك للموقع بعد التعديل يُعدّ قبولاً للسياسة المحدّثة.
@@ -165,7 +165,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold" >11. المسؤول عن الموقع والبيانات</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">11. المسؤول عن الموقع والبيانات</h2>
           <p>
             الناشر والمسؤول عن موقع البلاغ هو أسامة العذاري، مؤسس ومدير قناة البلاغ الرقمية.
             ويمكن توجيه طلبات الخصوصية والتصحيح عبر بيانات التواصل المبينة أدناه.
@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-bold mb-3 text-gold" >12. التواصل معنا</h2>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">12. التواصل معنا</h2>
           <p>
             لأي استفسار بشأن هذه السياسة، يمكنك التواصل معنا عبر{" "}
             <a href="/contact" style={{ color: "var(--color-gold)", textDecoration: "underline" }}>
