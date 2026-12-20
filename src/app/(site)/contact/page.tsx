@@ -223,7 +223,9 @@ export default function ContactPage() {
                 >
                   <span className="w-2 h-2 rounded-full shrink-0 bg-gold" />
                   {s.name}
-                  <span className="mr-auto text-xs opacity-60">{s.url.replace("https://", "")}</span>
+                  <span dir="ltr" className="mr-auto min-w-0 text-left text-xs opacity-60 [overflow-wrap:anywhere]">
+                    {s.url.replace("https://", "")}
+                  </span>
                 </a>
               ))}
             </div>

@@ -107,22 +107,22 @@ export default function InterviewsClient({
           className="flex-1 min-w-[200px] px-4 py-2 rounded-full text-sm outline-none"
           style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
         />
-        <div className="flex items-center gap-2" dir="ltr">
+        <div className="flex w-full items-center gap-2 sm:w-auto" dir="ltr">
           <input
             type="date"
             aria-label="من تاريخ"
             value={dateFrom ?? ""}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="px-3 py-2 rounded-full text-sm outline-none"
+            className="min-w-0 flex-1 rounded-full px-2 py-2 text-sm outline-none sm:flex-none sm:px-3"
             style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
           />
-          <span className="text-sm" style={{ color: "var(--color-text-muted)" }}>→</span>
+          <span aria-hidden="true" className="shrink-0 text-sm" style={{ color: "var(--color-text-muted)" }}>→</span>
           <input
             type="date"
             aria-label="إلى تاريخ"
             value={dateTo ?? ""}
             onChange={(e) => setDateTo(e.target.value)}
-            className="px-3 py-2 rounded-full text-sm outline-none"
+            className="min-w-0 flex-1 rounded-full px-2 py-2 text-sm outline-none sm:flex-none sm:px-3"
             style={{ background: "rgba(201,168,68,0.08)", color: "var(--color-text)", border: "1px solid rgba(201,168,68,0.3)" }}
           />
         </div>

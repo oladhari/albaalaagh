@@ -229,6 +229,9 @@ body {
 }
 .section-heading-text {
   min-width: 0;
+  /* Keep Cairo's ink inside the gradient's paint box, including the Arabic descenders. */
+  line-height: 1.3;
+  padding-block: .05em .15em;
   color: var(--section-gold-ink);
 }
 @supports (background-clip: text) {
