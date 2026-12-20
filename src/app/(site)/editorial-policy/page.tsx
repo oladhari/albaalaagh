@@ -56,7 +56,7 @@ const sections = [
 export default function EditorialPolicyPage() {
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16" dir="rtl">
-      <h1 className="text-3xl font-black mb-2" style={{ color: "var(--color-text)" }}>
+      <h1 className="text-3xl font-black mb-2 section-heading-text">
         السياسة التحريرية والتصحيح
       </h1>
       <p className="text-sm mb-10" style={{ color: "var(--color-text-muted)" }}>
@@ -74,7 +74,7 @@ export default function EditorialPolicyPage() {
 
         {sections.map((section, index) => (
           <section key={section.title}>
-            <h2 className="text-base font-bold mb-3" style={{ color: "var(--color-gold)" }}>
+            <h2 className="text-base font-bold mb-3 section-gold-ink">
               {index + 1}. {section.title}
             </h2>
             <div className="space-y-3">
@@ -86,7 +86,7 @@ export default function EditorialPolicyPage() {
         ))}
 
         <section>
-          <h2 className="text-base font-bold mb-3" style={{ color: "var(--color-gold)" }}>
+          <h2 className="text-base font-bold mb-3 section-gold-ink">
             7. الإبلاغ عن خطأ
           </h2>
           <p>

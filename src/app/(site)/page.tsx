@@ -1,12 +1,12 @@
 import { unstable_cache } from "next/cache";
 import { getCachedHomePlaylists as getHomePlaylists } from "@/lib/home-playlists";
 import { getHomeEditorialSections } from "@/lib/home-editorial";
-import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { headers } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase";
 import ArticleCard from "@/components/ui/ArticleCard";
+import BrandWordmark from "@/components/ui/BrandWordmark";
 import NewsCard from "@/components/ui/NewsCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SocialBar from "@/components/sections/SocialBar";
@@ -151,7 +151,7 @@ export default async function HomePage() {
               <div className="relative">
                 <h1 className="mb-4 sm:mb-5">
                   <span className="sr-only">البلاغ</span>
-                  <Image src="/branding/albaalaagh-wordmark.webp" width={384} height={309} alt="" className="h-[4.25rem] w-auto sm:h-24" unoptimized />
+                  <BrandWordmark alt="" className="h-[4.25rem] sm:h-24" />
                 </h1>
                 <p className="text-sm sm:text-base leading-relaxed mb-5 sm:mb-6 text-text-muted" style={{ maxWidth: "480px" }}>
                   منبر إعلامي تونسي مستقل يؤمن بحرية الكلمة — نُجري حوارات معمقة مع شخصيات سياسية وفكرية بارزة، ونواكب الحدث التونسي والعربي والدولي.
@@ -292,7 +292,7 @@ export default async function HomePage() {
         <div className="max-w-3xl mx-auto px-4 text-center">
           <h2 className="mb-4">
             <Link href="/about" className="section-heading-link">
-              <Image src="/branding/albaalaagh-wordmark.webp" width={384} height={309} alt="البلاغ" className="h-14 w-auto" unoptimized />
+              <BrandWordmark className="h-14" />
             </Link>
           </h2>
           <p className="text-base leading-loose mb-6 text-text-muted">

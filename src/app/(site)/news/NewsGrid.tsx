@@ -121,7 +121,7 @@ function DefaultView({ articles, totalByGeo, cutoffDays }: DefaultProps) {
                 {/* Section header */}
                 <div className="flex items-center gap-3 mb-5">
                   <span className="text-lg">{meta.flag}</span>
-                  <h2 className="text-xl font-black text-gold" >{meta.label}</h2>
+                  <h2 className="text-xl font-black section-heading-text">{meta.label}</h2>
                   <div className="flex-1 h-px" style={{ background: "linear-gradient(90deg, var(--color-border), transparent)" }} />
                   <span className="text-xs text-text-muted" >
                     {items.length} خبر — آخر {cutoffDays} أيام

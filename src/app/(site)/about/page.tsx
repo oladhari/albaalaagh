@@ -1,3 +1,4 @@
+import BrandWordmark from "@/components/ui/BrandWordmark";
 import { staffScore } from "@/lib/staff-roles";
 import { supabaseAdmin as supabase } from "@/lib/supabase";
 
@@ -86,18 +87,9 @@ export default async function AboutPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       {/* Header */}
       <div className="text-center mb-14">
-        <h1
-          className="text-5xl font-black mb-4"
-          style={{
-            background: "linear-gradient(135deg, #E8D5A3, #C9A844, #9A7B28)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-            paddingBottom: "0.15em",
-            lineHeight: "1.2",
-          }}
-        >
-          البلاغ
+        <h1 className="mb-4">
+          <span className="sr-only">البلاغ</span>
+          <BrandWordmark alt="" className="mx-auto h-[4.25rem] sm:h-24" />
         </h1>
         <p className="text-lg text-text-muted">
           منبر سياسي تونسي مستقل
@@ -113,7 +105,7 @@ export default async function AboutPage() {
         <div
           className="p-6 rounded-2xl bg-bg-card border border-border"
         >
-          <h2 className="text-xl font-black mb-4 text-gold">
+          <h2 className="text-xl font-black mb-4 section-heading-text">
             من نحن
           </h2>
           <p>
@@ -127,7 +119,7 @@ export default async function AboutPage() {
         <div
           className="p-6 rounded-2xl bg-bg-card border border-border"
         >
-          <h2 className="text-xl font-black mb-4 text-gold">
+          <h2 className="text-xl font-black mb-4 section-heading-text">
             رسالتنا
           </h2>
           <p>
@@ -141,7 +133,7 @@ export default async function AboutPage() {
         <div
           className="p-6 rounded-2xl bg-bg-card border border-border"
         >
-          <h2 className="text-xl font-black mb-4 text-gold">
+          <h2 className="text-xl font-black mb-4 section-heading-text">
             منهجنا
           </h2>
           <ul className="space-y-3">
@@ -166,7 +158,7 @@ export default async function AboutPage() {
       {/* Founder */}
       <div className="mt-14">
         <div className="flex items-center gap-4 mb-8">
-          <h2 className="text-xl font-black text-gold">
+          <h2 className="text-xl font-black section-heading-text">
             المؤسس
           </h2>
           <div
@@ -259,7 +251,7 @@ export default async function AboutPage() {
           return (
             <div className="mt-14">
               <div className="flex items-center gap-4 mb-10">
-                <h2 className="text-xl font-black text-gold">
+                <h2 className="text-xl font-black section-heading-text">
                   فريق البلاغ
                 </h2>
                 <div
@@ -379,15 +371,7 @@ export default async function AboutPage() {
             key={stat.label}
             className="text-center p-5 rounded-xl bg-bg-card border border-border"
           >
-            <p
-              className="text-3xl font-black mb-1"
-              style={{
-                background: "linear-gradient(135deg, #E8D5A3, #C9A844)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
+            <p className="text-3xl font-black mb-1 section-heading-text">
               {stat.number}
             </p>
             <p className="text-sm text-text-muted">

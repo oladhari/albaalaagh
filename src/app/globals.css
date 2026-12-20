@@ -33,12 +33,16 @@
   --site-danger: #FF6B6B;
   --site-header: rgba(24,24,24,.94);
   --site-footer: #141414;
+  --background: var(--site-bg);
+  --foreground: var(--site-text);
+}
+
+:root,
+.section-heading-on-dark {
   --section-gold-ink: #efcb76;
   --section-gold-light: #ffe6a4;
   --section-gold-mid: #edbd54;
   --section-gold-shade: #ca9431;
-  --background: var(--site-bg);
-  --foreground: var(--site-text);
 }
 
 :root[data-theme="light"] {
@@ -66,14 +70,6 @@
 .theme-show-dark { display: none; }
 [data-theme="light"] .theme-show-dark { display: block; }
 [data-theme="light"] .theme-show-light { display: none; }
-[data-theme="light"] .text-gold-gradient {
-  background: none;
-  color: var(--color-gold);
-  -webkit-text-fill-color: currentColor;
-  filter: none;
-}
-
-
 * {
   box-sizing: border-box;
 }
@@ -93,14 +89,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Gold gradient text utility */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #E8D5A3 0%, #C9A844 50%, #9A7B28 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* Gold border glow */
 .gold-glow {
   box-shadow: 0 0 20px rgba(201, 168, 68, 0.15);
@@ -109,7 +97,7 @@ body {
 /* Separator with gold gradient */
 .gold-separator {
   height: 2px;
-  background: linear-gradient(90deg, transparent, #C9A844, transparent);
+  background: linear-gradient(90deg, transparent, var(--section-gold-mid), transparent);
   border: none;
 }
 
@@ -168,13 +156,13 @@ body {
 .article-prose h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--color-gold);
+  color: var(--section-gold-ink);
   margin: 2rem 0 1rem;
 }
 .article-prose h3 {
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--color-gold-light);
+  color: var(--section-gold-ink);
   margin: 1.5rem 0 0.75rem;
 }
 .article-prose blockquote {

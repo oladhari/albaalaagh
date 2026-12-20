@@ -189,7 +189,7 @@ export default function InterviewsClient({
           style={{ opacity: isPending ? 0.4 : 1, pointerEvents: isPending ? "none" : "auto" }}>
           {videoGroups.map(group => (
             <div key={group.year ?? "all"}>
-              {group.year && <h2 className="mb-4 border-b border-border pb-2 text-lg font-bold text-text">{group.year}</h2>}
+              {group.year && <h2 className="mb-4 border-b border-border pb-2 text-lg font-bold section-gold-ink">{group.year}</h2>}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {group.videos.map(({ readingHref, ...video }) => (
                   <div key={video.id}>

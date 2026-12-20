@@ -198,7 +198,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
       {article && (
         <section className="mb-6 rounded-xl border border-border bg-bg-card p-4" aria-labelledby="watch-programme-article">
-          <h2 id="watch-programme-article" className="mb-2 text-sm font-semibold text-text-muted">قراءة في الحلقة</h2>
+          <h2 id="watch-programme-article" className="mb-2 text-sm font-semibold section-gold-ink">قراءة في الحلقة</h2>
           <Link href={programmeArticlePath(article)} className="font-bold text-gold underline underline-offset-4">{article.title}</Link>
           {article.excerpt && <p className="mt-2 text-sm leading-loose text-text-body">{article.excerpt}</p>}
         </section>
