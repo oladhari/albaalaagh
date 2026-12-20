@@ -232,7 +232,7 @@ export default async function HomePage() {
           </div>
 
           <section className="rounded-2xl border border-border bg-bg-card p-5" aria-labelledby="home-original-reporting">
-            <h2 id="home-original-reporting" className="section-heading-text mb-3 text-2xl">تقارير وقراءات</h2>
+            <h2 id="home-original-reporting" className="section-heading-text mb-3 text-xl font-black">تقارير وقراءات</h2>
             {editorialSections.slice(0, 2).flatMap(section => section.articles.slice(0, 2)).map(article => (
               <Link key={article.id} href={articlePath(article)} className="block border-b border-border py-3 last:border-0 hover:text-gold">
                 <span className="block text-xs font-semibold section-gold-ink">{article.category}</span>

@@ -26,7 +26,7 @@ export default function SectionHeader({
   return (
     <div className="flex items-end justify-between gap-4 mb-8">
       <div className="min-w-0">
-        <Heading className="mb-1 text-[1.875rem] sm:text-[2.375rem]">
+        <Heading className="mb-1 text-2xl font-black sm:text-3xl">
           {linkHref ? <SectionTitleLink title={title} href={linkHref} /> :
             <span className="section-heading-text">{title}</span>}
         </Heading>
