@@ -29,6 +29,7 @@ it("only rewrites WhatsApp Web link fetches for individual editorial pages", () 
     isWhatsAppWebPreview(new Request(url, { headers: { "user-agent": ua, ...headers } }), path);
   for (const section of ["taqrir", "reports", "articles", "from-programmes"]) {
     expect(match(web, `/${section}/abc123`)).toBe(true);
+    expect(match("WhatsApp/2.2327.6 W", `/${section}/abc123`)).toBe(true);
   }
   for (const ua of ["WhatsApp/2.24.12 A", "WhatsApp/2.24.12 I", "Mozilla/5.0 WhatsApp/2.23 N", "Twitterbot"]) {
     expect(match(ua)).toBe(false);
