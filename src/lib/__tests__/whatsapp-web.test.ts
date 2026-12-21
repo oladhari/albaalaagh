@@ -45,8 +45,11 @@ it("places escaped metadata at the start of the document without a JS dependency
   mocks.news.mockResolvedValue(row);
   const res = await request("taqrir");
   expect(res.headers.get("vary")).toBe("User-Agent");
-  expect(res.headers.get("cache-control")).toContain("no-store");
+  expect(res.headers.get("cdn-cache-control")).toBe("no-store");
   const html = await res.text();
+  expect(res.headers.get("content-encoding")).toBe("identity");
+  expect(res.headers.get("content-length")).toBe(String(Buffer.byteLength(html)));
+  expect(html).toContain('property="og:image:secure_url"');
   const start = Buffer.from(html).subarray(0, 1024).toString();
   expect(start).toContain('property="og:title" content="عنوان &quot;الخبر&quot; &lt;script&gt;"');
   expect(start).toContain('property="og:description" content="تونس &amp; العالم"');
