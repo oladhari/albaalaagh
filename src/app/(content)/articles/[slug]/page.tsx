@@ -1,3 +1,4 @@
+import { shareDescription, shareImage } from "@/lib/share-image";
 import { isProgrammeArticle } from "@/lib/programme-articles";
 import { isReport, articlePath } from "@/lib/reports";
 import { permanentRedirect, notFound } from "next/navigation";
@@ -17,20 +18,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (isReport(article.category) || isProgrammeArticle(article.category)) return { alternates: { canonical: `https://www.albaalaagh.com${articlePath(article)}` } };
 
   const base = "https://www.albaalaagh.com";
-  const ogImage = article.cover_image
-    || `${base}/api/og/news?v=3&title=${encodeURIComponent(article.title)}`;
+  const image = shareImage("articles", article.id, article.cover_image, article.title);
+  const description = shareDescription(article.excerpt, article.title);
 
   return {
     title: `${article.title} | البلاغ`,
     description: article.excerpt ?? article.title,
     openGraph: {
       title: article.title,
-      description: `${article.writer?.name ? `بقلم ${article.writer.name} — ` : ""}${article.excerpt ?? article.title}`,
+      description: `${article.writer?.name ? `بقلم ${article.writer.name} — ` : ""}${description}`,
       url: `${base}/articles/${slug}`,
       siteName: "البلاغ",
       locale: "ar_TN",
       type: "article",
-      images: [{ url: ogImage, width: 1280, height: 720 }],
+      images: [image],
       publishedTime: article.published_at,
       authors: article.writer?.name ? [article.writer.name] : ["البلاغ - فريق التحرير"],
     },
@@ -41,8 +42,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: {
       card: "summary_large_image",
       title: article.title,
-      description: article.excerpt ?? article.title,
-      images: [ogImage],
+      description,
+      images: [image.url],
     },
     alternates: {
       canonical: `${base}/articles/${slug}`,
