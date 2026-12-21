@@ -5,6 +5,7 @@ vi.mock("@/lib/admin-auth", () => ({ hasAdminSession: async () => mocks.admin })
 vi.mock("@/lib/supabase", () => ({ supabaseAdmin: { from: () => {
   const chain = { select: () => chain, in: (...args: unknown[]) => { mocks.categories.push(args); return chain; }, eq: (...args: unknown[]) => { mocks.eq.push(args); return chain; }, single: async () => ({ data: mocks.row, error: null }) }; return chain;
 } } }));
+import { shareImage } from "@/lib/share-image";
 import { generateMetadata } from "@/app/(content)/from-programmes/[slug]/page";
 const row = { id: "c8306fdb-205c-42a6-b071-ce859edcbaac", slug: "schoolTime202610", title: "التوقيت المدرسي", excerpt: "قراءة في الحلقة", cover_image: "https://media.albaalaagh.com/episode.jpg", published_at: "2026-10-24T07:00:00Z" };
 const props = (preview?: string) => ({ params: Promise.resolve({ slug: row.slug }), searchParams: Promise.resolve({ preview }) });
@@ -29,6 +30,6 @@ describe("programme article access and metadata", () => {
     mocks.row = row;
     const metadata = await generateMetadata(props());
     expect(metadata.alternates).toEqual({ canonical: "https://www.albaalaagh.com/from-programmes/schoolTime202610" });
-    expect(metadata.openGraph).toMatchObject({ type: "article", publishedTime: row.published_at, images: [{ url: row.cover_image, width: 1280, height: 720, alt: row.title }] });
+    expect(metadata.openGraph).toMatchObject({ type: "article", publishedTime: row.published_at, images: [shareImage("articles", row.id, row.cover_image, row.title)] });
   });
 });

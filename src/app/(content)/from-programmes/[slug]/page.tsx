@@ -1,3 +1,4 @@
+import { shareDescription, shareImage } from "@/lib/share-image";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -27,12 +28,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { report, preview } = result;
   if (preview) return { title: `معاينة مسودة | ${report.title}`, robots: { index: false, follow: false }, openGraph: { images: [] } };
   const url = `https://www.albaalaagh.com${programmeArticlePath(report)}`;
-  const images = report.cover_image ? [{ url: report.cover_image, width: 1280, height: 720, alt: report.title }] : [];
+  const images = [shareImage("articles", report.id, report.cover_image, report.title)];
+  const description = shareDescription(report.excerpt, report.title);
   return {
     title: `${report.title} | البلاغ`, description: report.excerpt,
     authors: [{ name: "قناة البلاغ الرقمية" }], alternates: { canonical: url },
-    openGraph: { title: report.title, description: report.excerpt, url, type: "article", locale: "ar_TN", siteName: "البلاغ", images, authors: ["قناة البلاغ الرقمية"], ...(report.published_at ? { publishedTime: report.published_at } : {}) },
-    twitter: { card: "summary_large_image", title: report.title, description: report.excerpt, images },
+    openGraph: { title: report.title, description, url, type: "article", locale: "ar_TN", siteName: "البلاغ", images, authors: ["قناة البلاغ الرقمية"], ...(report.published_at ? { publishedTime: report.published_at } : {}) },
+    twitter: { card: "summary_large_image", title: report.title, description, images },
     other: { "fb:app_id": process.env.NEXT_PUBLIC_FB_APP_ID ?? "", "article:author": "قناة البلاغ الرقمية" },
   };
 }

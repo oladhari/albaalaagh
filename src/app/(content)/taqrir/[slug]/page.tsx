@@ -1,3 +1,4 @@
+import { shareDescription, shareImage } from "@/lib/share-image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -17,24 +18,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const base = process.env.NEXT_PUBLIC_BASE_URL ?? "https://www.albaalaagh.com";
   const canonicalUrl = `${base}${newsPath(article)}`;
 
-  // Always serve og:image through our Vercel OG generator so Facebook's crawler
-  // never hits Cloudflare R2 directly (bot-protection blocks it). The generator
-  // fetches the image server-side and renders a clean 1280×720 PNG.
-  const ogImage = article.image_url
-    ? `${base}/api/og/news?v=3&title=${encodeURIComponent(article.title)}&img=${encodeURIComponent(article.image_url)}`
-    : `${base}/api/og/news?v=3&title=${encodeURIComponent(article.title)}`;
+  const image = shareImage("news", article.id, article.image_url, article.title);
+  const description = shareDescription(article.excerpt, article.title);
 
   return {
     title: `${article.title} | البلاغ`,
     description: article.excerpt ?? article.title,
     openGraph: {
       title: article.title,
-      description: article.excerpt ?? article.title,
+      description,
       url: canonicalUrl,
       siteName: "البلاغ",
       locale: "ar_TN",
       type: "article",
-      images: [{ url: ogImage, width: 1280, height: 720 }],
+      images: [image],
       publishedTime: article.published_at,
     },
     other: {
@@ -43,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: {
       card: "summary_large_image",
       title: article.title,
-      description: article.excerpt ?? article.title,
-      images: [ogImage],
+      description,
+      images: [image.url],
     },
     alternates: {
       canonical: canonicalUrl,
