@@ -1,3 +1,4 @@
+import { isWhatsAppWebPreview } from "@/lib/whatsapp-web";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, isValidAdminSession } from "@/lib/admin-session";
@@ -57,6 +58,13 @@ export async function proxy(req: NextRequest) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
+
+  if (isWhatsAppWebPreview(req, req.nextUrl.pathname)) {
+    const destination = req.nextUrl.clone();
+    destination.pathname = `/api/og/whatsapp${req.nextUrl.pathname}`;
+    destination.search = "";
+    return NextResponse.rewrite(destination);
+  }
 
   let response = createResponse(req, requestHeaders, cspHeader);
 
