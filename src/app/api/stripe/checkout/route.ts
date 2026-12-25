@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PUBLIC_SUPPORT_ENABLED } from "@/lib/public-support";
 import { PLANS, type PlanKey, type Currency } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,10 @@ async function stripePost(path: string, params: Record<string, string>) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!PUBLIC_SUPPORT_ENABLED) {
+    return NextResponse.json({ error: "Support checkout is unavailable" }, { status: 404 });
+  }
+
   const { type, plan, currency, amount } = await req.json() as {
     type: "subscription" | "one_time";
     plan?: PlanKey;

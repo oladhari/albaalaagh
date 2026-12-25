@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PUBLIC_SUPPORT_ENABLED } from "./src/lib/public-support";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options",  value: "nosniff" },
@@ -15,6 +16,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...(PUBLIC_SUPPORT_ENABLED ? [] : [{ source: "/support", destination: "/", permanent: false }]),
+
       // Old WordPress author pages → homepage
       { source: "/author/:name", destination: "/", permanent: true },
 
