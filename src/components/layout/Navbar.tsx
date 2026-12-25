@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { PUBLIC_SUPPORT_ENABLED } from "@/lib/public-support";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
@@ -80,20 +81,21 @@ export default function Navbar() {
 
           <ThemeToggle />
 
-          {/* Support button — desktop */}
-          <a
-            href="/support"
-            className="hidden xl:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all duration-200"
-            style={{
-              background: "linear-gradient(135deg, #C9A844, #9A7B28)",
-              color: "#111008",
-            }}
-          >
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
-              <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.518 3.318 1 6.25 1c1.862 0 3.505.981 4.75 2.87C12.245 1.981 13.888 1 15.75 1 18.682 1 21 3.518 21 7.191c0 4.105-5.37 8.863-11 14.402z"/>
-            </svg>
-            ادعم البلاغ
-          </a>
+          {PUBLIC_SUPPORT_ENABLED && (
+            <a
+              href="/support"
+              className="hidden xl:inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all duration-200"
+              style={{
+                background: "linear-gradient(135deg, #C9A844, #9A7B28)",
+                color: "#111008",
+              }}
+            >
+              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.518 3.318 1 6.25 1c1.862 0 3.505.981 4.75 2.87C12.245 1.981 13.888 1 15.75 1 18.682 1 21 3.518 21 7.191c0 4.105-5.37 8.863-11 14.402z"/>
+              </svg>
+              ادعم البلاغ
+            </a>
+          )}
 
           {/* Mobile hamburger */}
           <button
@@ -124,16 +126,18 @@ export default function Navbar() {
               </Link>
             );
           })}
-          <a
-            href="/support"
-            className="block text-center px-4 py-2 rounded-full text-sm font-bold mt-2"
-            style={{
-              background: "linear-gradient(135deg, #C9A844, #9A7B28)",
-              color: "#111008",
-            }}
-          >
-            ادعم البلاغ
-          </a>
+          {PUBLIC_SUPPORT_ENABLED && (
+            <a
+              href="/support"
+              className="block text-center px-4 py-2 rounded-full text-sm font-bold mt-2"
+              style={{
+                background: "linear-gradient(135deg, #C9A844, #9A7B28)",
+                color: "#111008",
+              }}
+            >
+              ادعم البلاغ
+            </a>
+          )}
         </div>
       )}
     </header>
