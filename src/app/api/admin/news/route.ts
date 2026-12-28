@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { UNAVAILABLE_NEWS_DISCOVERY_SOURCES } from "@/types";
 import { supabaseAdmin } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: citationError.message }, { status: 500 });
   }
 
-  await shareToAll({ sourceId: `news:${data.id}`, title, excerpt, slug: data.slug, type: "news", facebook_image: facebook_image || null, image: image_url || null });
+  after(() => shareToAll({ sourceId: `news:${data.id}`, title, excerpt, slug: data.slug, type: "news", facebook_image: facebook_image || null, image: image_url || null }).catch(console.error));
 
   return NextResponse.json(data, { status: 201 });
 }
