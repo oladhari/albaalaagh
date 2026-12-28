@@ -87,6 +87,11 @@ export default function NewNewsPage() {
       setError("العنوان والمحتوى والمصدر مطلوبة");
       return;
     }
+    const publishedAt = new Date(form.published_at);
+    if (Number.isNaN(publishedAt.getTime())) {
+      setError("تحقّق من تاريخ النشر");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -96,14 +101,25 @@ export default function NewNewsPage() {
         credentials: "include",
         body: JSON.stringify({
           ...form,
-          published_at: new Date(form.published_at).toISOString(),
+          published_at: publishedAt.toISOString(),
         }),
       });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "حدث خطأ"); return; }
+      const data = await res.json().catch(() => null);
+      if (res.status === 401 || res.status === 403) {
+        setError("تحقّق من تسجيل دخولك إلى لوحة الإدارة في تبويب آخر، ثم عُد إلى هذا النموذج");
+        return;
+      }
+      if (res.status === 413) {
+        setError("حجم الخبر يتجاوز الحد المسموح. استخدم روابط للصور داخل المحتوى");
+        return;
+      }
+      if (!res.ok || !data?.id) {
+        setError(data?.error ?? `لم يصل تأكيد النشر (${res.status}). تحقّق من قائمة الأخبار قبل إعادة المحاولة`);
+        return;
+      }
       router.push("/admin/news");
     } catch {
-      setError("تعذّر الاتصال بالخادم");
+      setError("لم يصل تأكيد النشر. تحقّق من الاتصال ومن قائمة الأخبار قبل إعادة المحاولة");
     } finally {
       setSaving(false);
     }
@@ -124,7 +140,7 @@ export default function NewNewsPage() {
     <div>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-black" style={{ color: "#F0EAD6" }}>كتابة تقرير جديد</h1>
+          <h1 className="text-2xl font-black" style={{ color: "#F0EAD6" }}>كتابة خبر جديد</h1>
           <p className="text-xs mt-1" style={{ color: "#9A9070" }}>
             سيُنشر باسم <span style={{ color: "#C9A844" }}>البلاغ</span> ويُشارك على فيسبوك وتيليغرام وX ولينكدإن
           </p>
@@ -146,7 +162,7 @@ export default function NewNewsPage() {
               color: (form.title && form.content && form.source_name && form.source_url) ? "#111008" : "#9A9070",
             }}
           >
-            {saving ? "جارٍ النشر..." : "نشر التقرير"}
+            {saving ? "جارٍ النشر..." : "نشر الخبر"}
           </button>
         </div>
       </div>
@@ -162,10 +178,10 @@ export default function NewNewsPage() {
         {/* Main editor */}
         <div className="lg:col-span-2 space-y-5">
           <div>
-            <label style={labelStyle}>عنوان التقرير *</label>
+            <label style={labelStyle}>عنوان الخبر *</label>
             <input
               style={{ ...inputStyle, fontSize: "18px", fontWeight: "700" }}
-              placeholder="أدخل عنوان التقرير..."
+              placeholder="أدخل عنوان الخبر..."
               value={form.title}
               onChange={(e) => set("title", e.target.value)}
               onFocus={(e) => (e.target.style.borderColor = "#C9A844")}
@@ -178,7 +194,7 @@ export default function NewNewsPage() {
             <textarea
               rows={3}
               style={{ ...inputStyle, resize: "vertical" }}
-              placeholder="ملخص قصير يظهر في بطاقة التقرير..."
+              placeholder="ملخص قصير يظهر في بطاقة الخبر..."
               value={form.excerpt}
               onChange={(e) => set("excerpt", e.target.value)}
               onFocus={(e) => (e.target.style.borderColor = "#C9A844")}
@@ -187,11 +203,11 @@ export default function NewNewsPage() {
           </div>
 
           <div>
-            <label style={labelStyle}>محتوى التقرير (HTML مدعوم) *</label>
+            <label style={labelStyle}>محتوى الخبر (HTML مدعوم) *</label>
             <textarea
               rows={22}
               style={{ ...inputStyle, resize: "vertical", lineHeight: "2" }}
-              placeholder={"اكتب محتوى التقرير هنا...\n\nيمكنك استخدام HTML:\n<h2>عنوان</h2>\n<p>فقرة</p>\n<blockquote>اقتباس</blockquote>"}
+              placeholder={"اكتب محتوى الخبر هنا...\n\nيمكنك استخدام HTML:\n<h2>عنوان</h2>\n<p>فقرة</p>\n<blockquote>اقتباس</blockquote>"}
               value={form.content}
               onChange={(e) => set("content", e.target.value)}
               onFocus={(e) => (e.target.style.borderColor = "#C9A844")}
